@@ -144,7 +144,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,calm?0:ms));
   const cur=document.createElement('span'); cur.className='cur';
   // type n characters per 16 ms frame so the speed does not depend on the timer resolution
   const type=async(text,el)=>{const t=document.createTextNode('');el.append(t,cur);const t0=performance.now();
-    while(t.length<text.length&&!over){await wait(16);t.data=text.slice(0,Math.ceil((performance.now()-t0)/22))}};
+    while(t.length<text.length&&!over){await wait(16);t.data=text.slice(0,Math.ceil((performance.now()-t0)/32))}};
   const line=async(text,pause,opt={})=>{if(over)return;const d=document.createElement(opt.tag||'div');log.append(d);
     if(opt.prompt){const p=document.createElement('span');p.style.color='var(--accent)';p.textContent=opt.prompt;d.append(p)}
     await type(text,d);
@@ -169,7 +169,18 @@ const wait=ms=>new Promise(r=>setTimeout(r,calm?0:ms));
     for(let c=r.length;c>=0;c--){el.textContent=r.slice(0,c);await wait(35)}
     await wait(250)}
 })();
-
+// name decrypt effect (starts after the boot screen)
+(async()=>{
+  if(calm) return;
+  const el=$('#name'), txt=el.textContent;
+  const rnd=c=>{const p=c===c.toUpperCase()?'ABCDEF':'abcdef0123456789';return p[Math.random()*p.length|0]};
+  const show=k=>el.textContent=[...txt].map((c,i)=>i<k||c===' '?c:rnd(c)).join('');
+  el.style.minHeight=el.offsetHeight+'px';
+  show(0);
+  while(!$('#boot').classList.contains('done')) await wait(100);
+  for(let f=0;f<=txt.length*4;f++){show(f/4);await wait(50)}
+  el.textContent=txt;
+})();
 // terminal
 const cmds=[
  ['whoami','Servan Alkan\n\nRole:\nSOC Analyst\n\nFocus:\nIncident Response\nThreat Hunting\nDetection Engineering'],
