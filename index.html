@@ -35,7 +35,7 @@ section{padding:56px 0}
 
 <style>
 #rain,#glow,#scan{position:fixed;pointer-events:none}
-#rain{inset:0;opacity:.05;z-index:1}
+#rain{inset:0;opacity:.045;z-index:1}
 #glow{inset:-24px;z-index:0;background:radial-gradient(60% 45% at 50% 0,rgba(31,95,191,.2),transparent);transition:transform .4s ease-out}
 #scan{inset:0;z-index:40;background:repeating-linear-gradient(transparent 0 3px,rgba(0,0,0,.16) 3px 4px)}
 </style>
@@ -59,7 +59,7 @@ blockquote cite{display:block;font:12px var(--mono);font-style:normal;margin-top
 <header><span><b>servan@soc</b>:~$</span><span>Detect • Investigate • Respond</span></header>
 <main>
 <div class="hero">
-<h1 id="name">Şervan Alkan</h1>
+<h1 id="name">Servan Alkan</h1>
 <p class="title">SOC Analyst</p>
 <p class="role" aria-label="Focus areas: Incident Response, Threat Hunting, Detection Engineering"><span id="typed">Incident Response</span> <span class="cur"></span></p>
 <blockquote>“Every contact leaves a trace.”<cite>— Edmond Locard</cite></blockquote>
@@ -186,7 +186,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,calm?0:ms));
 // terminal
 const cmds=[
  ['whoami','Servan Alkan\n\nRole:\nSOC Analyst\n\nFocus:\nIncident Response\nThreat Hunting\nDetection Engineering'],
- ['cat interests.txt','Home SOC Lab\nDigital Forensics\nLearning New Security Tools']];
+ ['cat interests.txt','Home SOC Lab\nIncident Response\nThreat Hunting\nDetection Engineering\nTechnical Writing']];
 async function terminal(){
   const out=$('#out'), span=(c,t)=>{const s=document.createElement('span');s.className=c;s.textContent=t;out.append(s);return s};
   for(const [c,res] of cmds){
@@ -221,14 +221,15 @@ if(!calm) setInterval(()=>{ if(document.hidden) return;
   a++; if(i<a-7) i++; if(a%25===0) e++; $('#a').textContent=a; $('#i').textContent=i; $('#e').textContent=e;
   pts.shift(); pts.push(12+Math.random()*36); draw(); },3000);
 
-// very slow, dim red rain
+// SOC telemetry data stream
 const cv=$('#rain'), x=cv.getContext('2d');
-const words=['192.168.x.x','CVE-2026-xxxx','T1059','T1003','SHA256','powershell.exe','lsass.exe','svchost.exe','4625','4688'];
+const words=['0x7FA92C','0x1C04BE','SHA256','e3b0c44298fc1c14','9f86d081884c7d65','T1059','T1003','T1110','CVE-2026-xxxx','192.168.x.x','10.0.x.x','4625','4688','4624','powershell.exe','lsass.exe','svchost.exe','IOC_MATCH','EDR_EVENT'];
 let cols=[];
-const pick=()=>words[Math.random()*words.length|0];
-function size(){cv.width=innerWidth;cv.height=innerHeight;cols=Array.from({length:Math.ceil(innerWidth/130)},(_,k)=>({x:k*130+8,y:Math.random()*innerHeight,v:6+Math.random()*8,w:Array.from({length:8},pick)}));paint(0)}
+const item=()=>{const w=words[Math.random()*words.length|0];
+  return {w,c:(w==='IOC_MATCH'||Math.random()<.04)?'#ff5a5f':Math.random()<.5?'#3b9dff':'#8a97ab'}};
+function size(){cv.width=innerWidth;cv.height=innerHeight;cols=Array.from({length:Math.ceil(innerWidth/150)},(_,k)=>({x:k*150+10,y:Math.random()*innerHeight,v:4+Math.random()*6,w:Array.from({length:10},item)}));paint(0)}
 function paint(dt){x.clearRect(0,0,cv.width,cv.height);x.font='13px monospace';
-  const h=cv.height+40; for(const c of cols){c.y+=c.v*dt; c.w.forEach((w,k)=>{x.fillStyle=k%3?'#1f5fbf':'#8a8a8a';x.fillText(w,c.x,(c.y+k*h/8)%h-20)})}}
+  const h=cv.height+40; for(const c of cols){c.y+=c.v*dt; c.w.forEach((d,k)=>{x.fillStyle=d.c;x.fillText(d.w,c.x,(c.y+k*h/10)%h-20)})}}
 addEventListener('resize',size); size();
 if(!calm){let last=0; const loop=t=>{if(t-last>66){paint(Math.min(t-last,200)/1000);last=t}requestAnimationFrame(loop)};requestAnimationFrame(loop);
   // parallax
