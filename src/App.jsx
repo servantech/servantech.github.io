@@ -35,12 +35,11 @@ export default function App() {
     if (direct) return setView({ section: id, mode: 'full', direct: true });
     return setView((v) => (v.section === id && v.mode === 'inspect' ? { section: id, mode: 'full', direct: false } : { section: id, mode: 'inspect', direct: false }));
   }, []);
-  // Üst menü: Projects, Skills ve Contact ilgili monitöre/sunucuya yaklaşır; About ve Articles doğrudan terminali açar. Aynı öğeye tekrar basmak odaya döner.
+  // Üst menü: Her düğme ilgili monitöre yaklaşıp doğrudan terminali açar (2 tık almış gibi). Aynı öğeye tekrar basmak odaya döner.
   const menu = useCallback((id) => {
     setView((v) => {
       if (!id || v.section === id) return ROOM;
-      const direct = id === 'about' || id === 'articles';
-      return { section: id, mode: direct ? 'full' : 'inspect', direct };
+      return { section: id, mode: 'full', direct: true };
     });
   }, []);
   // Bir kademe geri: tam ekran → inspect → oda.
