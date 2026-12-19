@@ -32,7 +32,8 @@ export default function App() {
   // 3D nesneye tıklama: ilk tık yaklaşır, aynı nesneye ikinci tık tam ekran açar.
   // direct: masadaki kimlik kartı gibi nesneler doğrudan terminali açar.
   const pick = useCallback((id, direct = false) => {
-    if (direct) return setView({ section: id, mode: 'full', direct: true });
+    // Contact (sunucu): kamera önce rack'e gidip sonra monitöre geçmesin, tek hamlede monitörde terminal açılır.
+    if (direct || id === 'contact') return setView({ section: id, mode: 'full', direct: true });
     return setView((v) => (v.section === id && v.mode === 'inspect' ? { section: id, mode: 'full', direct: false } : { section: id, mode: 'inspect', direct: false }));
   }, []);
   // Üst menü: Her düğme ilgili monitöre yaklaşıp doğrudan terminali açar (2 tık almış gibi). Aynı öğeye tekrar basmak odaya döner.

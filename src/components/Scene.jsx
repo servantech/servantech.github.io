@@ -17,8 +17,8 @@ const VIEWS = {
 
 const { damp } = THREE.MathUtils;
 
-// Tam ekran terminal hangi monitörde açılır (Contact ve Articles'ın kendi monitörü yok).
-export const TERMINAL_MONITOR = { projects: 'projects', skills: 'skills', about: 'about', articles: 'about', contact: 'skills' };
+// Tam ekran terminal hangi monitörde açılır (Contact ve Articles'ın kendi monitörü yok; ikisi de sağ monitörde, rack sağda durur).
+export const TERMINAL_MONITOR = { projects: 'projects', skills: 'skills', about: 'about', articles: 'about', contact: 'about' };
 
 // Terminal DOM öğesini, odak monitörün ekranının üstüne her karede oturtur.
 function ScreenTracker({ monitor }) {

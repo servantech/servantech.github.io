@@ -3,9 +3,10 @@ import gsap from 'gsap';
 import { PROFILE } from '../data.js';
 
 export const NAV = [
-  { id: 'about', label: 'About' },
+  // Soldan sağa, açtıkları monitörün sırasıyla: sol, orta, sağ (About/Articles/Contact sağ monitör).
   { id: 'projects', label: 'Projects' },
   { id: 'skills', label: 'Skills' },
+  { id: 'about', label: 'About' },
   { id: 'articles', label: 'Articles' },
   { id: 'contact', label: 'Contact' },
 ];
