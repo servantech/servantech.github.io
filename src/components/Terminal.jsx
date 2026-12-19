@@ -9,13 +9,14 @@ const BLANK = L('');
 
 const FILES = {
   'about.txt': () => [...ABOUT.map((p) => L(p)), BLANK, L(`focus: ${PROFILE.focus.join(' · ')}`, 'dim'), L(`"${PROFILE.quote.text}" — ${PROFILE.quote.by}`, 'dim')],
-  'projects.md': () => PROJECTS.flatMap((p) => [L(`## ${p.title}`, 'h'), L(p.text), L(p.tags.map((t) => `[${t}]`).join(' '), 'dim'), BLANK]),
+  'projects.md': () => PROJECTS.flatMap((p) => [L(`## ${p.title}`, 'h'), L(p.text), L(p.tags.map((t) => `[${t}]`).join(' '), 'dim'), ...(p.url ? [L(`→ ${p.cta || 'Open'}`, 'link', p.url)] : []), BLANK]),
   'skills.txt': () => SKILLS.flatMap((s) => [L(s.group.toUpperCase(), 'h'), L(`  ${s.items.join(' · ')}`), BLANK]),
   'articles.md': () => [
     L(ARTICLES.text),
     BLANK,
-    ...ARTICLES.items.map((a) => L(`→ ${a.title}`, 'link', a.url)),
-    L('→ Read on Medium', 'link', ARTICLES.url),
+    ...ARTICLES.items.map((a) => L(`→ ${a.title}  [${a.tag}]`, 'link', a.url)),
+    BLANK,
+    L('→ All articles on Medium', 'link', ARTICLES.url),
   ],
   'contact.txt': () => [
     L('Open to conversations about SOC work, detection engineering and lab projects.'),

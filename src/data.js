@@ -21,14 +21,25 @@ export const ABOUT = [
 
 export const PROJECTS = [
   {
+    title: 'Detection Lab: Atomic Red Team Coverage',
+    text: 'Measures the real detection coverage of my lab. For each ATT&CK technique: run it, check the evidence, classify it as detected, log only or blind spot, then fix and retest.',
+    tags: ['Atomic Red Team', 'Sysmon', 'MITRE ATT&CK', 'SPL'],
+    url: 'https://github.com/servantech/detection-lab-atomic',
+    cta: 'View on GitHub',
+  },
+  {
     title: 'Home SOC Lab',
     text: 'A virtualized lab on my own hardware with Windows and Ubuntu endpoints, a log pipeline and a detection stack for hands-on practice.',
     tags: ['Virtualization', 'Windows', 'Ubuntu', 'Log pipeline'],
+    url: 'https://servanalkan.medium.com/building-a-home-soc-environment-splunk-wazuh-and-suricata-based-detection-lab-ba21813b633d',
+    cta: 'Read the write-up',
   },
   {
     title: 'Wazuh + Splunk + Suricata Detection Lab',
     text: 'Endpoint, SIEM and network telemetry in one place. Wazuh agents and Suricata feed Splunk, where I build searches and dashboards for the behaviour I test.',
     tags: ['Wazuh', 'Splunk', 'Suricata', 'SPL'],
+    url: 'https://servanalkan.medium.com/building-a-home-soc-environment-splunk-wazuh-and-suricata-based-detection-lab-ba21813b633d',
+    cta: 'Read the write-up',
   },
   {
     title: 'Incident Response Labs',
@@ -56,7 +67,15 @@ export const ARTICLES = {
   text: 'Lab write-ups on detection, investigation and incident response.',
   url: PROFILE.links.medium,
   // Makale ekle: { title: '...', url: '...' }
-  items: [],
+  items: [
+    { title: 'Building a Home SOC Environment: Splunk, Wazuh and Suricata Based Detection Lab', tag: 'SOC Lab', url: 'https://servanalkan.medium.com/building-a-home-soc-environment-splunk-wazuh-and-suricata-based-detection-lab-ba21813b633d' },
+    { title: 'Incident Response on Windows: From Event to Evidence', tag: 'Incident Response', url: 'https://servanalkan.medium.com/incident-response-on-windows-from-event-to-evidence-48dd275f9b98' },
+    { title: 'Understanding Incident Handling: A SOC Analyst\'s View', tag: 'Incident Response', url: 'https://servanalkan.medium.com/understanding-incident-handling-a-soc-analysts-view-2689c44130d5' },
+    { title: 'From Alerts to Action: SOC Cheat Sheet (Part 1)', tag: 'SOC Basics', url: 'https://servanalkan.medium.com/from-alerts-to-action-soc-cheat-sheet-part-1-61423be2a666' },
+    { title: 'AI-Powered Cyber Attacks vs AI-Driven Defense', tag: 'Threat Landscape', url: 'https://servanalkan.medium.com/ai-powered-cyber-attacks-vs-ai-driven-defense-3ef892f484df' },
+    { title: 'Letsdefend-Splunk', tag: 'Training Labs', url: 'https://servanalkan.medium.com/letsdefend-splunk-ab00763e4d1f' },
+    { title: 'Godfather: Android Banking Trojan Analysis', tag: 'Malware', url: 'https://servanalkan.medium.com/android-cihazlar%C4%B1-hedef-alan-bankac%C4%B1l%C4%B1k-truva-at%C4%B1-godfather-044777acd751' },
+  ],
 };
 
 // Incident Mode senaryosu (simülasyon, gerçek olay değil).
