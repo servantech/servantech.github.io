@@ -4,6 +4,13 @@ import { C, MONO, card, chip, fit, frame, rr, text } from './screens.js';
 
 const RED = '#ef5350';
 
+// Aktif olay: ekran çerçevesi nabız gibi kırmızı yanıp söner.
+function alertFrame(ctx, w, h, t) {
+  ctx.strokeStyle = `rgba(239,83,80,${0.25 + 0.35 * (0.5 + 0.5 * Math.sin(t * 3))})`;
+  ctx.lineWidth = 6;
+  ctx.strokeRect(3, 3, w - 6, h - 6);
+}
+
 function row(ctx, label, y, draw) {
   text(ctx, label, 34, y, { size: 12, weight: 700, color: C.muted });
   draw(y);
@@ -63,6 +70,7 @@ export function drawIncidentAlerts(ctx, w, h, t) {
     text(ctx, fit(ctx, desc, 520), 380, y + 32, { size: 14, font: MONO, color: '#b8c7df' });
     chip(ctx, i === 0 ? 'high' : i < 3 ? 'medium' : 'info', 908, y + 16, col, 82);
   });
+  alertFrame(ctx, w, h, t);
 }
 
 /* Orta monitör: soruşturma zaman çizelgesi */
@@ -95,6 +103,7 @@ export function drawIncidentTimeline(ctx, w, h, t) {
     text(ctx, `0${i + 1}`, 34, 452 + i * 36, { size: 15, font: MONO, color: C.accent });
     text(ctx, s, 76, 452 + i * 36, { size: 17 });
   });
+  alertFrame(ctx, w, h, t);
 }
 
 /* Sağ monitör: endpoint süreç ağacı + IOC */
@@ -137,4 +146,5 @@ export function drawIncidentHost(ctx, w, h, t) {
     text(ctx, v, 650, y + 46, { size: 14, font: MONO });
     chip(ctx, r, 906, y + 16, r === 'match' ? RED : C.ok, 84);
   });
+  alertFrame(ctx, w, h, t);
 }

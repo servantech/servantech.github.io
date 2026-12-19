@@ -7,11 +7,11 @@ import SocRoom from './three/SocRoom.jsx';
 // Her bölüm için kamera pozisyonu ve bakış noktası.
 const VIEWS = {
   intro: { pos: [0, 2.3, 15.5], look: [0, 1.5, 0], fit: 0 }, // giriş: odanın dışından
-  home: { pos: [0, 1.8, 5.6], look: [0, 1.4, 0], fit: 5.6 },
-  about: { pos: [0.4, 1.9, 4.8], look: [0, 1.5, 0], fit: 5.4 },
+  home: { pos: [0, 1.75, 5.0], look: [0, 1.45, 0], fit: 4.9 },
+  about: { pos: [0.96, 1.8, 1.61], look: [1.55, 1.78, -0.3], fit: 2.2 },
   projects: { pos: [-0.96, 1.8, 1.61], look: [-1.55, 1.78, -0.3], fit: 2.2 },
   skills: { pos: [0, 1.8, 1.58], look: [0, 1.78, -0.42], fit: 2.2 },
-  articles: { pos: [0.96, 1.8, 1.61], look: [1.55, 1.78, -0.3], fit: 2.2 },
+  articles: { pos: [0.96, 1.8, 1.61], look: [1.55, 1.78, -0.3], fit: 2.2 }, // Articles: sadece menü/terminalden, kamera sağ monitörde
   contact: { pos: [2.2, 1.7, 2.0], look: [3.1, 1.3, -1.0], fit: 1.9 },
 };
 
@@ -61,7 +61,7 @@ function Rig({ section, active }) {
   return null;
 }
 
-export default function Scene({ section, active, incident, onSelect, onBack }) {
+export default function Scene({ section, active, incident, onSelect, onHover, onBack }) {
   return (
     <Canvas
       className="!absolute inset-0"
@@ -76,7 +76,7 @@ export default function Scene({ section, active, incident, onSelect, onBack }) {
       <Rig section={section} active={active} />
       {/* Monitör/rack dışında bir nesneye tıklamak bir kademe geri döner (monitörler olayı durdurur). */}
       <group onClick={onBack}>
-        <SocRoom onSelect={onSelect} focus={section} active={active} incident={incident} />
+        <SocRoom onSelect={onSelect} onHover={onHover} focus={section} active={active} incident={incident} />
       </group>
     </Canvas>
   );

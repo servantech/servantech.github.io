@@ -72,7 +72,10 @@ export default function Hud({ section, ready, onSelect, quiet = false }) {
           ))}
         </ul>
         <p data-hero className="invisible mt-5 text-xs text-soc-muted">
-          Click a monitor or the server rack, or use the menu.
+          Click a monitor or the server rack, or use the menu. ·{' '}
+          <a href="./classic.html" className="pointer-events-auto underline-offset-2 hover:text-soc-text hover:underline">
+            Classic view
+          </a>
         </p>
       </section>
     </>

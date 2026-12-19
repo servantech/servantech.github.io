@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react
 import BootSequence from './components/BootSequence.jsx';
 import Hud from './components/Hud.jsx';
 import IncidentMode from './components/IncidentMode.jsx';
+import HoverTag from './components/HoverTag.jsx';
 import Panel from './components/Panel.jsx';
 
 // Three.js ayrı parçada yüklenir: boot ekranı anında açılır, sahne arkada hazırlanır.
@@ -17,27 +18,34 @@ function hasWebGL() {
 }
 
 // mode: 'room' (tam oda) → 'inspect' (monitöre yaklaş) → 'full' (tam ekran dashboard)
-const ROOM = { section: null, mode: 'room' };
+const ROOM = { section: null, mode: 'room', direct: false };
 
 export default function App() {
   const [revealed, setRevealed] = useState(false);
   const [bootGone, setBootGone] = useState(false);
   const [view, setView] = useState(ROOM);
   const [incident, setIncident] = useState(false);
+  const [hover, setHover] = useState(null);
   const { section, mode } = view;
   const webgl = useMemo(hasWebGL, []);
 
   // 3D nesneye tıklama: ilk tık yaklaşır, aynı nesneye ikinci tık tam ekran açar.
-  const pick = useCallback((id) => {
-    setView((v) => (v.section === id && v.mode === 'inspect' ? { section: id, mode: 'full' } : { section: id, mode: 'inspect' }));
+  // direct: masadaki kimlik kartı gibi nesneler doğrudan terminali açar.
+  const pick = useCallback((id, direct = false) => {
+    if (direct) return setView({ section: id, mode: 'full', direct: true });
+    return setView((v) => (v.section === id && v.mode === 'inspect' ? { section: id, mode: 'full', direct: false } : { section: id, mode: 'inspect', direct: false }));
   }, []);
-  // Üst menü: About tam ekran, diğerleri ilgili monitöre/sunucuya yaklaşır; aynı öğeye tekrar basmak odaya döner.
+  // Üst menü: Projects, Skills ve Contact ilgili monitöre/sunucuya yaklaşır; About ve Articles doğrudan terminali açar. Aynı öğeye tekrar basmak odaya döner.
   const menu = useCallback((id) => {
-    setView((v) => (!id || v.section === id ? ROOM : { section: id, mode: id === 'about' ? 'full' : 'inspect' }));
+    setView((v) => {
+      if (!id || v.section === id) return ROOM;
+      const direct = id === 'about' || id === 'articles';
+      return { section: id, mode: direct ? 'full' : 'inspect', direct };
+    });
   }, []);
   // Bir kademe geri: tam ekran → inspect → oda.
   const back = useCallback(() => {
-    setView((v) => (v.mode === 'full' && v.section !== 'about' ? { section: v.section, mode: 'inspect' } : v.section ? ROOM : v));
+    setView((v) => (v.mode === 'full' && !v.direct ? { section: v.section, mode: 'inspect', direct: false } : v.section ? ROOM : v));
   }, []);
 
   useEffect(() => {
@@ -50,18 +58,19 @@ export default function App() {
     <div className="relative h-full w-full overflow-hidden bg-soc-bg">
       {webgl ? (
         <Suspense fallback={null}>
-          <Scene section={section} active={revealed} incident={incident} onSelect={pick} onBack={back} />
+          <Scene section={section} active={revealed} incident={incident} onSelect={pick} onHover={setHover} onBack={back} />
         </Suspense>
       ) : (
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,#10233f_0%,#070b14_65%)]" />
       )}
 
       <Hud section={section} ready={revealed} onSelect={menu} quiet={incident} />
-      <IncidentMode ready={revealed} active={incident} onToggle={() => setIncident((v) => !v)} />
+      <HoverTag hover={revealed ? hover : null} section={section} mode={mode} />
+      <IncidentMode ready={revealed} active={incident} focus={mode !== 'room'} onToggle={() => setIncident((v) => !v)} />
       <Panel section={revealed && mode === 'full' ? section : null} onClose={back} />
       {revealed && mode === 'inspect' && (
-        <p className={`pointer-events-none absolute inset-x-0 z-10 ${incident ? 'bottom-[15.5rem]' : 'bottom-6'} text-center text-xs tracking-wide text-soc-muted`}>
-          Click again to open the dashboard · Esc or click outside to go back
+        <p className="pointer-events-none absolute inset-x-0 top-[76px] z-10 text-center text-xs tracking-wide text-soc-muted">
+          Click again to open the terminal · Esc or click outside to go back
         </p>
       )}
 

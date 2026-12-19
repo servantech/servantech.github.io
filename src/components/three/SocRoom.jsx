@@ -2,6 +2,7 @@ import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { drawEdr, drawMitre, drawSplunk } from './screens.js';
+import Ambience from './Ambience.jsx';
 import { drawIncidentAlerts, drawIncidentHost, drawIncidentTimeline } from './incidentScreens.js';
 
 const SW = 1.44;
@@ -17,18 +18,56 @@ function useSince(active) {
   return since;
 }
 
+const PREVIEWS = {
+  projects: { title: 'PROJECTS', sub: 'WAZUH | SPLUNK | SOC LAB' },
+  skills: { title: 'SKILLS', sub: 'SIEM | EDR | MITRE ATT&CK' },
+  about: { title: 'WHOAMI', sub: 'SOC ANALYST' },
+};
+
+function drawPreview(ctx, w, h, p, caret) {
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = 'rgba(7,11,20,0.62)';
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = '#3b9dff';
+  ctx.fillRect(0, 0, w, 6);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#eaf2ff';
+  ctx.font = '700 150px ui-sans-serif, system-ui, "Segoe UI", sans-serif';
+  ctx.fillText(p.title, w / 2, h / 2 + 10);
+  ctx.fillStyle = '#3b9dff';
+  ctx.font = '600 44px ui-monospace, Consolas, monospace';
+  ctx.fillText(p.sub + (caret ? '_' : ' '), w / 2, h / 2 + 90);
+}
+
 /* ---------- Monitör ---------- */
-function Monitor({ position, rotation = [0, 0, 0], draw, drawAlt, section, onSelect, dim = false, incident = false, active = true, delay = 0 }) {
+function Monitor({ position, rotation = [0, 0, 0], draw, drawAlt, section, onSelect, onHover, preview, focus = false, dim = false, incident = false, active = true, delay = 0 }) {
   const mat = useRef();
   const dimRef = useRef(false);
   dimRef.current = dim;
   const drawRef = useRef(draw);
   drawRef.current = incident && drawAlt ? drawAlt : draw;
   const since = useSince(active);
+  const focusRef = useRef(false);
+  focusRef.current = focus;
+  const incidentRef = useRef(false);
+  incidentRef.current = incident;
   const bright = useRef(1);
+  const veil = useRef();
+  const caretRef = useRef(-1);
   const ctxRef = useRef(null);
   const acc = useRef(1);
   const hover = useRef(false);
+
+  // Okunur önizleme katmanı: varsayılan odada büyük başlık + anahtar kelimeler
+  const pv = useMemo(() => {
+    if (!preview) return null;
+    const c = document.createElement('canvas');
+    c.width = 1024;
+    c.height = 576;
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return { canvas: c, tex: t };
+  }, [preview]);
 
   const { canvas, tex } = useMemo(() => {
     const canvas = document.createElement('canvas');
@@ -59,6 +98,17 @@ function Monitor({ position, rotation = [0, 0, 0], draw, drawAlt, section, onSel
       drawRef.current(ctxRef.current, 1024, 576, state.clock.elapsedTime);
       tex.needsUpdate = true;
     }
+    // Önizleme: yalnızca tam odada ve normal modda görünür; imleç yanıp söner
+    if (pv && veil.current) {
+      const caret = Math.floor(state.clock.elapsedTime * 1.6) % 2;
+      if (caret !== caretRef.current) {
+        caretRef.current = caret;
+        drawPreview(pv.canvas.getContext('2d'), 1024, 576, preview, caret);
+        pv.tex.needsUpdate = true;
+      }
+      const show = !focusRef.current && !incidentRef.current && since.current - delay > 0.9;
+      veil.current.opacity = THREE.MathUtils.damp(veil.current.opacity, show ? 1 : 0, 6, dt);
+    }
     const m = mat.current;
     if (m) {
       bright.current = THREE.MathUtils.damp(bright.current, hover.current ? 1.2 : dimRef.current ? 0.4 : 1, 10, dt);
@@ -84,15 +134,23 @@ function Monitor({ position, rotation = [0, 0, 0], draw, drawAlt, section, onSel
           e.stopPropagation();
           hover.current = true;
           document.body.style.cursor = 'pointer';
+          onHover?.(section);
         }}
         onPointerOut={() => {
           hover.current = false;
           document.body.style.cursor = '';
+          onHover?.(null);
         }}
       >
         <planeGeometry args={[SW, SH]} />
         <meshBasicMaterial ref={mat} map={tex} toneMapped={false} />
       </mesh>
+      {pv && (
+        <mesh position={[0, 0, 0.0285]} raycast={() => null}>
+          <planeGeometry args={[SW, SH]} />
+          <meshBasicMaterial ref={veil} map={pv.tex} transparent opacity={0} depthWrite={false} toneMapped={false} />
+        </mesh>
+      )}
       <mesh position={[0, -0.62, -0.06]}>
         <boxGeometry args={[0.1, 0.34, 0.05]} />
         <meshStandardMaterial color="#0b111d" roughness={0.5} metalness={0.6} />
@@ -185,8 +243,10 @@ function Desk() {
 const UNITS = 9;
 const LEDS_PER_UNIT = 6;
 
-function ServerRack({ onSelect, active = true }) {
+function ServerRack({ onSelect, onHover, active = true }) {
   const leds = useRef();
+  const glow = useRef();
+  const hovered = useRef(false);
   const since = useSince(active);
   const acc = useRef(0);
   const color = useMemo(() => new THREE.Color(), []);
@@ -211,6 +271,8 @@ function ServerRack({ onSelect, active = true }) {
   }, [color]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useFrame((state, dt) => {
+    // Rack'in etrafında hafif mavi ışık; üzerine gelince güçlenir
+    if (glow.current) glow.current.intensity = THREE.MathUtils.damp(glow.current.intensity, since.current < 2.8 ? 0 : hovered.current ? 5 : 1.4, 4, Math.min(dt, 0.05));
     acc.current += dt;
     if (since.current < 2.8 || acc.current < 0.18) return; // LED'ler monitörlerden sonra yanar
     acc.current = 0;
@@ -241,6 +303,7 @@ function ServerRack({ onSelect, active = true }) {
           <meshStandardMaterial color="#05080f" roughness={0.9} />
         </mesh>
       ))}
+      <pointLight ref={glow} position={[0, 1.3, 1.1]} intensity={0} color="#3b9dff" distance={3.2} decay={2} />
       <instancedMesh ref={leds} args={[undefined, undefined, UNITS * LEDS_PER_UNIT]}>
         <boxGeometry args={[0.018, 0.018, 0.008]} />
         <meshBasicMaterial toneMapped={false} />
@@ -253,8 +316,16 @@ function ServerRack({ onSelect, active = true }) {
           e.stopPropagation();
           onSelect('contact');
         }}
-        onPointerOver={() => (document.body.style.cursor = 'pointer')}
-        onPointerOut={() => (document.body.style.cursor = '')}
+        onPointerOver={() => {
+          document.body.style.cursor = 'pointer';
+          hovered.current = true;
+          onHover?.('contact');
+        }}
+        onPointerOut={() => {
+          document.body.style.cursor = '';
+          hovered.current = false;
+          onHover?.(null);
+        }}
       >
         <planeGeometry args={[0.9, 2.3]} />
       </mesh>
@@ -331,7 +402,7 @@ function LightRig({ incident }) {
   );
 }
 
-function SocRoom({ onSelect, focus, active = true, incident = false }) {
+function SocRoom({ onSelect, onHover, focus, active = true, incident = false }) {
   return (
     <group>
       <color attach="background" args={['#070b14']} />
@@ -343,13 +414,14 @@ function SocRoom({ onSelect, focus, active = true, incident = false }) {
       <pointLight position={[0, 1.6, 1.6]} intensity={9} color="#5aaeff" distance={6} decay={2} />
 
       <Backdrop />
+      <Ambience onSelect={onSelect} onHover={onHover} />
       <Desk />
-      <Monitor position={[-1.55, Y, -0.3]} rotation={[0, 0.3, 0]} draw={drawSplunk} drawAlt={drawIncidentAlerts} incident={incident} active={active} delay={0.9} section="projects" onSelect={onSelect} dim={!!focus && focus !== 'projects'} />
-      <Monitor position={[0, Y, -0.42]} draw={drawMitre} drawAlt={drawIncidentTimeline} incident={incident} active={active} delay={1.5} section="skills" onSelect={onSelect} dim={!!focus && focus !== 'skills'} />
-      <Monitor position={[1.55, Y, -0.3]} rotation={[0, -0.3, 0]} draw={drawEdr} drawAlt={drawIncidentHost} incident={incident} active={active} delay={2.1} section="articles" onSelect={onSelect} dim={!!focus && focus !== 'articles'} />
+      <Monitor position={[-1.55, Y, -0.3]} rotation={[0, 0.3, 0]} preview={PREVIEWS.projects} focus={!!focus} draw={drawSplunk} drawAlt={drawIncidentAlerts} incident={incident} active={active} delay={0.9} section="projects" onSelect={onSelect} onHover={onHover} dim={!!focus && focus !== 'projects'} />
+      <Monitor position={[0, Y, -0.42]} preview={PREVIEWS.skills} focus={!!focus} draw={drawMitre} drawAlt={drawIncidentTimeline} incident={incident} active={active} delay={1.5} section="skills" onSelect={onSelect} onHover={onHover} dim={!!focus && focus !== 'skills'} />
+      <Monitor position={[1.55, Y, -0.3]} rotation={[0, -0.3, 0]} preview={PREVIEWS.about} focus={!!focus} draw={drawEdr} drawAlt={drawIncidentHost} incident={incident} active={active} delay={2.1} section="about" onSelect={onSelect} onHover={onHover} dim={!!focus && focus !== 'about'} />
       <Keyboard />
       <Mouse />
-      <ServerRack onSelect={onSelect} active={active} />
+      <ServerRack onSelect={onSelect} onHover={onHover} active={active} />
     </group>
   );
 }

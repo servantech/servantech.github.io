@@ -9,17 +9,18 @@ const Field = ({ label, children }) => (
   </div>
 );
 
-export default function IncidentMode({ ready, active, onToggle }) {
+// focus: bir monitöre yaklaşıldığında kart ekranı kapatmasın diye gizlenir.
+export default function IncidentMode({ ready, active, focus = false, onToggle }) {
   const card = useRef(null);
 
   useLayoutEffect(() => {
-    if (!active || !card.current) return undefined;
+    if (!active || focus || !card.current) return undefined;
     const ctx = gsap.context(() => {
       gsap.fromTo(card.current, { autoAlpha: 0, x: 24 }, { autoAlpha: 1, x: 0, duration: 0.5, ease: 'power3.out' });
       gsap.fromTo('[data-step]', { autoAlpha: 0, x: -8 }, { autoAlpha: 1, x: 0, duration: 0.35, stagger: 0.9, delay: 0.6, ease: 'power2.out' });
     }, card);
     return () => ctx.revert();
-  }, [active]);
+  }, [active, focus]);
 
   if (!ready) return null;
   const last = INCIDENT.timeline.length - 1;
@@ -40,6 +41,10 @@ export default function IncidentMode({ ready, active, onToggle }) {
       </button>
 
       {active && (
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[5] animate-pulse bg-[radial-gradient(ellipse_at_center,transparent_55%,rgba(220,38,38,0.3)_100%)]" />
+      )}
+
+      {active && !focus && (
         <aside
           ref={card}
           aria-label={`Incident ${INCIDENT.id}`}

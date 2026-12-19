@@ -26,7 +26,15 @@ export default function BootSequence({ onReveal, onDone }) {
 
   useLayoutEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const k = reduce ? 0.3 : 1;
+    // Tekrar ziyaretlerde açılış kısalır
+    let seen = false;
+    try {
+      seen = !!localStorage.getItem('soc-boot-seen');
+      localStorage.setItem('soc-boot-seen', '1');
+    } catch {
+      /* localStorage yoksa tam sekans */
+    }
+    const k = reduce ? 0.3 : seen ? 0.35 : 1;
     const ctx = gsap.context(() => {
       const t = gsap.timeline({ onComplete: finish });
       tl.current = t;
