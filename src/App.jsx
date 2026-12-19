@@ -58,7 +58,7 @@ export default function App() {
     <div className="relative h-full w-full overflow-hidden bg-soc-bg">
       {webgl ? (
         <Suspense fallback={null}>
-          <Scene section={section} active={revealed} incident={incident} onSelect={pick} onHover={setHover} onBack={back} />
+          <Scene section={section} active={revealed} incident={incident} mode={mode} onSelect={pick} onHover={setHover} onBack={back} />
         </Suspense>
       ) : (
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,#10233f_0%,#070b14_65%)]" />
@@ -67,7 +67,7 @@ export default function App() {
       <Hud section={section} ready={revealed} onSelect={menu} quiet={incident} />
       <HoverTag hover={revealed ? hover : null} section={section} mode={mode} />
       <IncidentMode ready={revealed} active={incident} focus={mode !== 'room'} onToggle={() => setIncident((v) => !v)} />
-      <Panel section={revealed && mode === 'full' ? section : null} onClose={back} />
+      <Panel section={revealed && mode === 'full' ? section : null} docked={webgl} late={view.direct || section === 'contact'} onClose={back} />
       {revealed && mode === 'inspect' && (
         <p className="pointer-events-none absolute inset-x-0 top-[76px] z-10 text-center text-xs tracking-wide text-soc-muted">
           Click again to open the terminal · Esc or click outside to go back

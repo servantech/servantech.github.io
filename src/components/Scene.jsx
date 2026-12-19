@@ -1,8 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import gsap from 'gsap';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import SocRoom from './three/SocRoom.jsx';
+import SocRoom, { MONITORS, SH, SW } from './three/SocRoom.jsx';
 
 // Her bölüm için kamera pozisyonu ve bakış noktası.
 const VIEWS = {
@@ -16,6 +16,37 @@ const VIEWS = {
 };
 
 const { damp } = THREE.MathUtils;
+
+// Tam ekran terminal hangi monitörde açılır (Contact ve Articles'ın kendi monitörü yok).
+export const TERMINAL_MONITOR = { projects: 'projects', skills: 'skills', about: 'about', articles: 'about', contact: 'skills' };
+
+// Terminal DOM öğesini, odak monitörün ekranının üstüne her karede oturtur.
+function ScreenTracker({ monitor }) {
+  const { camera, size } = useThree();
+  const tmp = useMemo(() => new THREE.Vector3(), []);
+  const mat = useMemo(() => new THREE.Matrix4(), []);
+  useFrame(() => {
+    const el = document.getElementById('screen-term');
+    const m = monitor && MONITORS[monitor];
+    if (!el || !m) return;
+    mat.compose(new THREE.Vector3(...m.position), new THREE.Quaternion().setFromEuler(new THREE.Euler(...m.rotation)), new THREE.Vector3(1, 1, 1));
+    camera.updateMatrixWorld();
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    [[-1, 1], [1, 1], [1, -1], [-1, -1]].forEach(([sx, sy]) => {
+      tmp.set((sx * SW) / 2, (sy * SH) / 2, 0.0265).applyMatrix4(mat).project(camera);
+      const px = (tmp.x * 0.5 + 0.5) * size.width;
+      const py = (-tmp.y * 0.5 + 0.5) * size.height;
+      x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
+    });
+    const w = x1 - x0;
+    el.style.left = `${x0}px`;
+    el.style.top = `${y0}px`;
+    el.style.width = `${w}px`;
+    el.style.height = `${y1 - y0}px`;
+    el.style.fontSize = `${Math.max(10, Math.min(18, w / 58))}px`;
+  });
+  return null;
+}
 
 // Kamera hedefi: dar ekranda sığması için gerekirse geri çekilir.
 function target(key, aspect) {
@@ -61,7 +92,9 @@ function Rig({ section, active }) {
   return null;
 }
 
-export default function Scene({ section, active, incident, onSelect, onHover, onBack }) {
+export default function Scene({ section, mode, active, incident, onSelect, onHover, onBack }) {
+  const full = mode === 'full';
+  const cameraKey = full ? TERMINAL_MONITOR[section] : section;
   return (
     <Canvas
       className="!absolute inset-0"
@@ -73,10 +106,11 @@ export default function Scene({ section, active, incident, onSelect, onHover, on
         onBack();
       }}
     >
-      <Rig section={section} active={active} />
+      <Rig section={cameraKey} active={active} />
+      <ScreenTracker monitor={full ? TERMINAL_MONITOR[section] : null} />
       {/* Monitör/rack dışında bir nesneye tıklamak bir kademe geri döner (monitörler olayı durdurur). */}
       <group onClick={onBack}>
-        <SocRoom onSelect={onSelect} onHover={onHover} focus={section} active={active} incident={incident} />
+        <SocRoom onSelect={onSelect} onHover={onHover} focus={cameraKey} active={active} incident={incident} />
       </group>
     </Canvas>
   );

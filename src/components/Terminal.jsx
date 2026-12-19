@@ -89,7 +89,7 @@ const Prompt = () => (
   </span>
 );
 
-export default function Terminal({ section, onClose }) {
+export default function Terminal({ section, startDelay = 0, onClose }) {
   const [history, setHistory] = useState([]);
   const [typed, setTyped] = useState('');
   const [ready, setReady] = useState(false);
@@ -120,7 +120,7 @@ export default function Terminal({ section, onClose }) {
         }, fast ? 0 : 280);
       }
     };
-    timer = setTimeout(tick, fast ? 0 : 500);
+    timer = setTimeout(tick, fast ? 0 : 500 + startDelay);
     return () => clearTimeout(timer);
   }, [section]);
 
@@ -165,19 +165,19 @@ export default function Terminal({ section, onClose }) {
   };
 
   return (
-    <div className="flex h-[min(640px,78vh)] flex-col">
-      <div className="flex items-center justify-between border-b border-soc-line bg-[#0d1627] px-4 py-2.5">
+    <div className="flex h-full w-full flex-col">
+      <div className="flex items-center justify-between border-b border-soc-line bg-[#0d1627] px-[1em] py-[0.55em]">
         <div className="flex items-center gap-2.5">
           <span className="h-2.5 w-2.5 rounded-[3px] bg-soc-accent" />
-          <span className="font-mono text-xs text-soc-text">{USER}: ~</span>
+          <span className="font-mono text-[0.85em] text-soc-text">{USER}: ~</span>
         </div>
         <div className="flex items-center gap-4">
-          <span className="text-[11px] text-soc-muted">SIMULATED · demo shell</span>
+          <span className="text-[0.78em] text-soc-muted">SIMULATED · demo shell</span>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="rounded-full border border-soc-line px-2 py-0.5 text-xs text-soc-muted transition hover:border-soc-accent/50 hover:text-soc-text"
+            className="rounded-full border border-soc-line px-[0.55em] py-[0.1em] text-[0.85em] text-soc-muted transition hover:border-soc-accent/50 hover:text-soc-text"
           >
             ✕
           </button>
@@ -187,7 +187,7 @@ export default function Terminal({ section, onClose }) {
       <div
         ref={body}
         onClick={() => input.current?.focus()}
-        className="soc-scroll flex-1 space-y-3 overflow-y-auto bg-[#0a111f] p-5 font-mono text-[13px] leading-relaxed"
+        className="soc-scroll flex-1 space-y-[0.7em] overflow-y-auto bg-[#0a111f] p-[1.2em] font-mono text-[1em] leading-relaxed"
       >
         {history.map((h, i) => (
           <div key={i} {...(i === history.length - 1 ? { 'data-last': true } : {})}>

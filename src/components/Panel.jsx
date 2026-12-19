@@ -2,30 +2,36 @@ import { useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
 import Terminal from './Terminal.jsx';
 
-export default function Panel({ section, onClose }) {
+// Terminal, odaktaki monitörün ekranının üstünde açılır (konum Scene'deki ScreenTracker'dan gelir).
+// docked=false (WebGL yok): ortalanmış pencere. late: kamera hâlâ hareket ediyor, terminal biraz geç belirir.
+export default function Panel({ section, docked = true, late = false, onClose }) {
   const ref = useRef(null);
+  const delay = late ? 0.95 : 0.2;
 
   useLayoutEffect(() => {
     if (!section || !ref.current) return undefined;
     const ctx = gsap.context(() => {
-      gsap.fromTo(ref.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35, ease: 'power2.out' });
-      gsap.fromTo('[data-card]', { autoAlpha: 0, scale: 0.9, y: 16 }, { autoAlpha: 1, scale: 1, y: 0, duration: 0.55, ease: 'power3.out' });
+      gsap.fromTo(ref.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4, delay, ease: 'power2.out' });
+      gsap.fromTo('[data-card]', { scale: 0.96 }, { scale: 1, duration: 0.5, delay, ease: 'power3.out' });
     }, ref);
     return () => ctx.revert();
-  }, [section]);
+  }, [section, delay]);
 
   if (!section) return null;
 
   return (
-    <div ref={ref} onClick={onClose} className="invisible absolute inset-0 z-20 flex items-center justify-center bg-soc-bg/75 p-4 backdrop-blur-md md:p-10">
+    <div ref={ref} onClick={onClose} className={`invisible absolute inset-0 z-20 ${docked ? '' : 'flex items-center justify-center bg-soc-bg/75 p-6 backdrop-blur-md'}`}>
       <aside
+        id={docked ? 'screen-term' : undefined}
         data-card
         role="dialog"
         aria-label="Terminal"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-4xl overflow-hidden rounded-2xl border border-soc-accent/25 bg-soc-panel/95 shadow-2xl shadow-black/50"
+        className={`overflow-hidden border border-soc-accent/25 bg-[#0a111f] shadow-[0_0_40px_rgba(59,157,255,0.15)] ${
+          docked ? 'absolute rounded-[4px]' : 'h-[min(640px,78vh)] w-full max-w-4xl rounded-2xl text-[13px]'
+        }`}
       >
-        <Terminal key={section} section={section} onClose={onClose} />
+        <Terminal key={section} section={section} startDelay={late ? 900 : 0} onClose={onClose} />
       </aside>
     </div>
   );

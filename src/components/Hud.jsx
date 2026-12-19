@@ -55,7 +55,7 @@ export default function Hud({ section, ready, onSelect, quiet = false }) {
           section || quiet ? 'opacity-0' : 'opacity-100'
         } ${ready ? '' : 'invisible'}`}
       >
-        <p data-hero className="invisible mb-2 text-[11px] font-medium uppercase tracking-[0.24em] text-soc-accent">
+        <p data-hero className="invisible mb-5 text-[11px] font-semibold uppercase tracking-[0.24em] text-white [text-shadow:0_1px_8px_rgba(7,11,20,0.9)]">
           {PROFILE.tagline}
         </p>
         <h1 data-hero className="invisible text-3xl font-semibold tracking-tight md:text-5xl">

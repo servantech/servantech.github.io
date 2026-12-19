@@ -5,8 +5,8 @@ import { drawEdr, drawMitre, drawSplunk } from './screens.js';
 import Ambience from './Ambience.jsx';
 import { drawIncidentAlerts, drawIncidentHost, drawIncidentTimeline } from './incidentScreens.js';
 
-const SW = 1.44;
-const SH = 0.81;
+export const SW = 1.44;
+export const SH = 0.81;
 const DESK_TOP = 0.98;
 
 // Açılış sekansı: `active` olduktan sonra geçen süre (sn).
@@ -272,9 +272,9 @@ function ServerRack({ onSelect, onHover, active = true }) {
 
   useFrame((state, dt) => {
     // Rack'in etrafında hafif mavi ışık; üzerine gelince güçlenir
-    if (glow.current) glow.current.intensity = THREE.MathUtils.damp(glow.current.intensity, since.current < 2.8 ? 0 : hovered.current ? 5 : 1.4, 4, Math.min(dt, 0.05));
+    if (glow.current) glow.current.intensity = THREE.MathUtils.damp(glow.current.intensity, since.current < 0.3 ? 0 : hovered.current ? 5 : 1.4, 4, Math.min(dt, 0.05));
     acc.current += dt;
-    if (since.current < 2.8 || acc.current < 0.18) return; // LED'ler monitörlerden sonra yanar
+    if (since.current < 0.3 || acc.current < 0.18) return; // LED'ler en önce yanar, monitörler sonra
     acc.current = 0;
     const t = state.clock.elapsedTime;
     seeds.forEach((sd, i) => {
@@ -384,6 +384,13 @@ function Backdrop() {
 
 const Y = DESK_TOP + 0.8;
 
+// Monitör konumları: Scene, terminali ekranın üstüne oturtmak için aynı değerleri kullanır.
+export const MONITORS = {
+  projects: { position: [-1.55, Y, -0.3], rotation: [0, 0.3, 0] },
+  skills: { position: [0, Y, -0.42], rotation: [0, 0, 0] },
+  about: { position: [1.55, Y, -0.3], rotation: [0, -0.3, 0] },
+};
+
 /* ---------- Işık: Incident Mode'da hafif kırmızı alarm ---------- */
 function LightRig({ incident }) {
   const blue = useRef();
@@ -416,9 +423,9 @@ function SocRoom({ onSelect, onHover, focus, active = true, incident = false }) 
       <Backdrop />
       <Ambience onSelect={onSelect} onHover={onHover} />
       <Desk />
-      <Monitor position={[-1.55, Y, -0.3]} rotation={[0, 0.3, 0]} preview={PREVIEWS.projects} focus={!!focus} draw={drawSplunk} drawAlt={drawIncidentAlerts} incident={incident} active={active} delay={0.9} section="projects" onSelect={onSelect} onHover={onHover} dim={!!focus && focus !== 'projects'} />
-      <Monitor position={[0, Y, -0.42]} preview={PREVIEWS.skills} focus={!!focus} draw={drawMitre} drawAlt={drawIncidentTimeline} incident={incident} active={active} delay={1.5} section="skills" onSelect={onSelect} onHover={onHover} dim={!!focus && focus !== 'skills'} />
-      <Monitor position={[1.55, Y, -0.3]} rotation={[0, -0.3, 0]} preview={PREVIEWS.about} focus={!!focus} draw={drawEdr} drawAlt={drawIncidentHost} incident={incident} active={active} delay={2.1} section="about" onSelect={onSelect} onHover={onHover} dim={!!focus && focus !== 'about'} />
+      <Monitor {...MONITORS.projects} preview={PREVIEWS.projects} focus={!!focus} draw={drawSplunk} drawAlt={drawIncidentAlerts} incident={incident} active={active} delay={1.3} section="projects" onSelect={onSelect} onHover={onHover} dim={!!focus && focus !== 'projects'} />
+      <Monitor {...MONITORS.skills} preview={PREVIEWS.skills} focus={!!focus} draw={drawMitre} drawAlt={drawIncidentTimeline} incident={incident} active={active} delay={1.9} section="skills" onSelect={onSelect} onHover={onHover} dim={!!focus && focus !== 'skills'} />
+      <Monitor {...MONITORS.about} preview={PREVIEWS.about} focus={!!focus} draw={drawEdr} drawAlt={drawIncidentHost} incident={incident} active={active} delay={2.5} section="about" onSelect={onSelect} onHover={onHover} dim={!!focus && focus !== 'about'} />
       <Keyboard />
       <Mouse />
       <ServerRack onSelect={onSelect} onHover={onHover} active={active} />
