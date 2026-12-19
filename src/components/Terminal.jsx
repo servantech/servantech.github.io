@@ -1,0 +1,226 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ABOUT, ARTICLES, PROFILE, PROJECTS, SKILLS } from '../data.js';
+
+// Simüle edilmiş Linux terminali: gerçek shell yok, içerik data.js'ten üretilir.
+const USER = 'analyst@servan-01';
+const L = (t, k, href) => ({ t, k, href });
+const BLANK = L('');
+
+const FILES = {
+  'about.txt': () => [...ABOUT.map((p) => L(p)), BLANK, L(`focus: ${PROFILE.focus.join(' · ')}`, 'dim'), L(`"${PROFILE.quote.text}" — ${PROFILE.quote.by}`, 'dim')],
+  'projects.md': () => PROJECTS.flatMap((p) => [L(`## ${p.title}`, 'h'), L(p.text), L(p.tags.map((t) => `[${t}]`).join(' '), 'dim'), BLANK]),
+  'skills.txt': () => SKILLS.flatMap((s) => [L(s.group.toUpperCase(), 'h'), L(`  ${s.items.join(' · ')}`), BLANK]),
+  'articles.md': () => [
+    L(ARTICLES.text),
+    BLANK,
+    ...ARTICLES.items.map((a) => L(`→ ${a.title}`, 'link', a.url)),
+    L('→ Read on Medium', 'link', ARTICLES.url),
+  ],
+  'contact.txt': () => [
+    L('Open to conversations about SOC work, detection engineering and lab projects.'),
+    BLANK,
+    L('→ LinkedIn', 'link', PROFILE.links.linkedin),
+    L('→ GitHub', 'link', PROFILE.links.github),
+    L('→ Medium', 'link', PROFILE.links.medium),
+  ],
+};
+
+// Monitör bölümü → terminalin kendiliğinden çalıştırdığı komut
+const AUTO = { about: 'cat about.txt', projects: 'cat projects.md', skills: 'cat skills.txt', articles: 'cat articles.md', contact: 'cat contact.txt' };
+
+const HELP = [
+  L('Available commands:', 'h'),
+  L('  ls              list files'),
+  L('  cat <file>      print a file (about.txt, projects.md, skills.txt, articles.md, contact.txt)'),
+  L('  whoami          who is at this workstation'),
+  L('  about | projects | skills | articles | contact'),
+  L('  clear           clear the screen'),
+  L('  exit            close the terminal'),
+];
+
+function run(input) {
+  const [cmd = '', ...rest] = input.trim().split(/\s+/);
+  const arg = rest.join(' ');
+  switch (cmd) {
+    case '':
+      return [];
+    case 'help':
+      return HELP;
+    case 'ls':
+      return [L(Object.keys(FILES).join('   '))];
+    case 'whoami':
+      return [L(`${PROFILE.name} — ${PROFILE.role}`)];
+    case 'cat':
+      if (!arg) return [L('cat: missing file operand', 'dim')];
+      return FILES[arg] ? FILES[arg]() : [L(`cat: ${arg}: No such file or directory`, 'dim')];
+    case 'clear':
+    case 'exit':
+      return cmd;
+    default: {
+      const f = !rest.length && (FILES[`${cmd}.txt`] || FILES[`${cmd}.md`]);
+      return f ? f() : [L(`bash: ${cmd}: command not found. Type 'help'.`, 'dim')];
+    }
+  }
+}
+
+function Line({ l }) {
+  if (!l.t) return <div data-line>&nbsp;</div>;
+  if (l.k === 'link')
+    return (
+      <div data-line>
+        <a href={l.href} target="_blank" rel="noopener noreferrer" className="text-soc-accent hover:underline">
+          {l.t}
+        </a>
+      </div>
+    );
+  const cls = l.k === 'h' ? 'font-semibold text-soc-accent' : l.k === 'dim' ? 'text-soc-muted' : 'text-soc-text/90';
+  return (
+    <div data-line className={`whitespace-pre-wrap ${cls}`}>
+      {l.t}
+    </div>
+  );
+}
+
+const Prompt = () => (
+  <span className="shrink-0 select-none">
+    <span className="text-soc-accent">{USER}</span>
+    <span className="text-soc-muted">:~$ </span>
+  </span>
+);
+
+export default function Terminal({ section, onClose }) {
+  const [history, setHistory] = useState([]);
+  const [typed, setTyped] = useState('');
+  const [ready, setReady] = useState(false);
+  const [value, setValue] = useState('');
+  const body = useRef(null);
+  const input = useRef(null);
+  const recall = useRef({ list: [], i: 0 });
+
+  // Açılış: komut yazılır, çalışır, içerik satır satır görünür.
+  useEffect(() => {
+    const cmd = AUTO[section] || 'help';
+    const fast = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let i = 0;
+    let timer;
+    setHistory([]);
+    setReady(false);
+    setTyped('');
+    const tick = () => {
+      i += 1;
+      setTyped(cmd.slice(0, i));
+      if (i < cmd.length) {
+        timer = setTimeout(tick, fast ? 0 : 45);
+      } else {
+        timer = setTimeout(() => {
+          setTyped('');
+          setHistory([{ cmd, out: run(cmd) }]);
+          setReady(true);
+        }, fast ? 0 : 280);
+      }
+    };
+    timer = setTimeout(tick, fast ? 0 : 500);
+    return () => clearTimeout(timer);
+  }, [section]);
+
+  useLayoutEffect(() => {
+    const last = body.current?.querySelector('[data-last]');
+    if (last) {
+      const lines = last.querySelectorAll('[data-line]');
+      gsap.fromTo(lines, { autoAlpha: 0, y: 4 }, { autoAlpha: 1, y: 0, duration: 0.25, ease: 'power2.out', stagger: { amount: Math.min(1, lines.length * 0.05) } });
+    }
+    if (body.current) body.current.scrollTop = body.current.scrollHeight;
+  }, [history]);
+
+  useEffect(() => {
+    if (ready) input.current?.focus();
+  }, [ready]);
+
+  const submit = (e) => {
+    e.preventDefault();
+    const cmd = value.trim();
+    setValue('');
+    if (cmd) {
+      recall.current.list.push(cmd);
+      recall.current.i = recall.current.list.length;
+    }
+    const out = run(cmd);
+    if (out === 'exit') return onClose();
+    if (out === 'clear') return setHistory([]);
+    return setHistory((h) => [...h, { cmd, out }]);
+  };
+
+  const onKey = (e) => {
+    const r = recall.current;
+    if (e.key === 'ArrowUp' && r.i > 0) {
+      e.preventDefault();
+      r.i -= 1;
+      setValue(r.list[r.i]);
+    } else if (e.key === 'ArrowDown' && r.i < r.list.length) {
+      e.preventDefault();
+      r.i += 1;
+      setValue(r.list[r.i] || '');
+    }
+  };
+
+  return (
+    <div className="flex h-[min(640px,78vh)] flex-col">
+      <div className="flex items-center justify-between border-b border-soc-line bg-[#0d1627] px-4 py-2.5">
+        <div className="flex items-center gap-2.5">
+          <span className="h-2.5 w-2.5 rounded-[3px] bg-soc-accent" />
+          <span className="font-mono text-xs text-soc-text">{USER}: ~</span>
+        </div>
+        <div className="flex items-center gap-4">
+          <span className="text-[11px] text-soc-muted">SIMULATED · demo shell</span>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="rounded-full border border-soc-line px-2 py-0.5 text-xs text-soc-muted transition hover:border-soc-accent/50 hover:text-soc-text"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <div
+        ref={body}
+        onClick={() => input.current?.focus()}
+        className="soc-scroll flex-1 space-y-3 overflow-y-auto bg-[#0a111f] p-5 font-mono text-[13px] leading-relaxed"
+      >
+        {history.map((h, i) => (
+          <div key={i} {...(i === history.length - 1 ? { 'data-last': true } : {})}>
+            <div>
+              <Prompt />
+              <span className="text-soc-text">{h.cmd}</span>
+            </div>
+            {Array.isArray(h.out) && h.out.map((l, j) => <Line key={j} l={l} />)}
+          </div>
+        ))}
+
+        {!ready ? (
+          <div>
+            <Prompt />
+            <span className="text-soc-text">{typed}</span>
+            <span className="ml-px inline-block h-[1.1em] w-[7px] translate-y-[3px] animate-pulse bg-soc-accent" />
+          </div>
+        ) : (
+          <form onSubmit={submit} className="flex">
+            <Prompt />
+            <input
+              ref={input}
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+              onKeyDown={onKey}
+              spellCheck={false}
+              autoComplete="off"
+              aria-label="Terminal input"
+              className="min-w-0 flex-1 bg-transparent text-soc-text caret-soc-accent outline-none"
+            />
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}
