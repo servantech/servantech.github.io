@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import BootSequence from './components/BootSequence.jsx';
 import Hud from './components/Hud.jsx';
 import Panel from './components/Panel.jsx';
@@ -15,24 +15,52 @@ function hasWebGL() {
   }
 }
 
+// mode: 'room' (tam oda) → 'inspect' (monitöre yaklaş) → 'full' (tam ekran dashboard)
+const ROOM = { section: null, mode: 'room' };
+
 export default function App() {
   const [revealed, setRevealed] = useState(false);
   const [bootGone, setBootGone] = useState(false);
-  const [section, setSection] = useState(null);
+  const [view, setView] = useState(ROOM);
+  const { section, mode } = view;
   const webgl = useMemo(hasWebGL, []);
+
+  // 3D nesneye tıklama: ilk tık yaklaşır, aynı nesneye ikinci tık tam ekran açar.
+  const pick = useCallback((id) => {
+    setView((v) => (v.section === id && v.mode === 'inspect' ? { section: id, mode: 'full' } : { section: id, mode: 'inspect' }));
+  }, []);
+  // Üst menü: About tam ekran, diğerleri ilgili monitöre/sunucuya yaklaşır; aynı öğeye tekrar basmak odaya döner.
+  const menu = useCallback((id) => {
+    setView((v) => (!id || v.section === id ? ROOM : { section: id, mode: id === 'about' ? 'full' : 'inspect' }));
+  }, []);
+  // Bir kademe geri: tam ekran → inspect → oda.
+  const back = useCallback(() => {
+    setView((v) => (v.mode === 'full' && v.section !== 'about' ? { section: v.section, mode: 'inspect' } : v.section ? ROOM : v));
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && back();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [back]);
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-soc-bg">
       {webgl ? (
         <Suspense fallback={null}>
-          <Scene section={section} active={revealed} onSelect={setSection} />
+          <Scene section={section} active={revealed} onSelect={pick} onBack={back} />
         </Suspense>
       ) : (
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,#10233f_0%,#070b14_65%)]" />
       )}
 
-      <Hud section={section} ready={revealed} onSelect={setSection} />
-      <Panel section={revealed ? section : null} onClose={() => setSection(null)} />
+      <Hud section={section} ready={revealed} onSelect={menu} />
+      <Panel section={revealed && mode === 'full' ? section : null} onClose={back} />
+      {revealed && mode === 'inspect' && (
+        <p className="pointer-events-none absolute inset-x-0 bottom-6 z-10 text-center text-xs tracking-wide text-soc-muted">
+          Click again to open the dashboard · Esc or click outside to go back
+        </p>
+      )}
 
       {!bootGone && <BootSequence onReveal={() => setRevealed(true)} onDone={() => setBootGone(true)} />}
     </div>

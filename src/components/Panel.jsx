@@ -129,9 +129,9 @@ export default function Panel({ section, onClose }) {
 
   useLayoutEffect(() => {
     if (!section || !ref.current) return undefined;
-    const desktop = window.matchMedia('(min-width: 768px)').matches;
     const ctx = gsap.context(() => {
-      gsap.fromTo(ref.current, { autoAlpha: 0, x: desktop ? 40 : 0, y: desktop ? 0 : 40 }, { autoAlpha: 1, x: 0, y: 0, duration: 0.5, ease: 'power3.out' });
+      gsap.fromTo(ref.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35, ease: 'power2.out' });
+      gsap.fromTo('[data-card]', { autoAlpha: 0, scale: 0.9, y: 16 }, { autoAlpha: 1, scale: 1, y: 0, duration: 0.55, ease: 'power3.out' });
       gsap.from('[data-reveal]', { autoAlpha: 0, y: 14, duration: 0.45, stagger: 0.07, delay: 0.15, ease: 'power2.out' });
     }, ref);
     return () => ctx.revert();
@@ -142,10 +142,13 @@ export default function Panel({ section, onClose }) {
   const [title, eyebrow] = TITLES[section];
 
   return (
+    <div ref={ref} onClick={onClose} className="invisible absolute inset-0 z-20 flex items-center justify-center bg-soc-bg/75 p-4 backdrop-blur-md md:p-10">
     <aside
-      ref={ref}
+      data-card
+      role="dialog"
       aria-label={title}
-      className="soc-scroll invisible absolute inset-x-3 bottom-3 z-20 max-h-[56vh] overflow-y-auto rounded-2xl border border-soc-accent/20 bg-soc-panel/85 p-5 shadow-2xl shadow-black/40 backdrop-blur-xl md:inset-x-auto md:bottom-6 md:right-6 md:top-24 md:max-h-none md:w-[min(500px,40vw)] md:p-7"
+      onClick={(e) => e.stopPropagation()}
+      className="soc-scroll max-h-full w-full max-w-3xl overflow-y-auto rounded-2xl border border-soc-accent/25 bg-soc-panel/95 p-6 shadow-2xl shadow-black/50 md:p-9"
     >
       <div className="mb-5 flex items-start justify-between gap-4">
         <div>
@@ -163,5 +166,6 @@ export default function Panel({ section, onClose }) {
       </div>
       <View />
     </aside>
+    </div>
   );
 }

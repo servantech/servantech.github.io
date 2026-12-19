@@ -8,8 +8,10 @@ const SH = 0.81;
 const DESK_TOP = 0.98;
 
 /* ---------- Monitör ---------- */
-function Monitor({ position, rotation = [0, 0, 0], draw, section, onSelect }) {
+function Monitor({ position, rotation = [0, 0, 0], draw, section, onSelect, dim = false }) {
   const mat = useRef();
+  const dimRef = useRef(false);
+  dimRef.current = dim;
   const ctxRef = useRef(null);
   const acc = useRef(1);
   const hover = useRef(false);
@@ -39,7 +41,7 @@ function Monitor({ position, rotation = [0, 0, 0], draw, section, onSelect }) {
       tex.needsUpdate = true;
     }
     const m = mat.current;
-    if (m) m.color.setScalar(THREE.MathUtils.damp(m.color.r, hover.current ? 1.2 : 1, 10, dt));
+    if (m) m.color.setScalar(THREE.MathUtils.damp(m.color.r, hover.current ? 1.2 : dimRef.current ? 0.4 : 1, 10, dt));
   });
 
   return (
@@ -286,7 +288,7 @@ function Backdrop() {
 
 const Y = DESK_TOP + 0.8;
 
-function SocRoom({ onSelect }) {
+function SocRoom({ onSelect, focus }) {
   return (
     <group>
       <color attach="background" args={['#070b14']} />
@@ -299,9 +301,9 @@ function SocRoom({ onSelect }) {
 
       <Backdrop />
       <Desk />
-      <Monitor position={[-1.55, Y, -0.3]} rotation={[0, 0.3, 0]} draw={drawSplunk} section="projects" onSelect={onSelect} />
-      <Monitor position={[0, Y, -0.42]} draw={drawMitre} section="skills" onSelect={onSelect} />
-      <Monitor position={[1.55, Y, -0.3]} rotation={[0, -0.3, 0]} draw={drawEdr} section="articles" onSelect={onSelect} />
+      <Monitor position={[-1.55, Y, -0.3]} rotation={[0, 0.3, 0]} draw={drawSplunk} section="projects" onSelect={onSelect} dim={!!focus && focus !== 'projects'} />
+      <Monitor position={[0, Y, -0.42]} draw={drawMitre} section="skills" onSelect={onSelect} dim={!!focus && focus !== 'skills'} />
+      <Monitor position={[1.55, Y, -0.3]} rotation={[0, -0.3, 0]} draw={drawEdr} section="articles" onSelect={onSelect} dim={!!focus && focus !== 'articles'} />
       <Keyboard />
       <Mouse />
       <ServerRack onSelect={onSelect} />
