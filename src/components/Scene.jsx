@@ -10,9 +10,8 @@ const VIEWS = {
   about: { pos: [0.4, 1.9, 4.8], look: [0, 1.5, 0], fit: 5.4 },
   projects: { pos: [-1.2, 1.85, 2.9], look: [-1.5, 1.75, 0], fit: 1.9 },
   skills: { pos: [0, 1.85, 2.8], look: [0, 1.75, 0], fit: 1.9 },
-  certs: { pos: [2.2, 1.7, 2.0], look: [3.1, 1.3, -1.0], fit: 1.9 },
   articles: { pos: [1.2, 1.85, 2.9], look: [1.5, 1.75, 0], fit: 1.9 },
-  contact: { pos: [0, 2.0, 5.2], look: [0, 1.4, 0], fit: 5.4 },
+  contact: { pos: [2.2, 1.7, 2.0], look: [3.1, 1.3, -1.0], fit: 1.9 },
 };
 
 const { damp } = THREE.MathUtils;

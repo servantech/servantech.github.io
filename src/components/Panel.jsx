@@ -1,12 +1,11 @@
 import { useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
-import { ABOUT, ARTICLES, CERTIFICATIONS, PROFILE, PROJECTS, SKILLS } from '../data.js';
+import { ABOUT, ARTICLES, PROFILE, PROJECTS, SKILLS } from '../data.js';
 
 const TITLES = {
   about: ['About', 'SOC Analyst'],
   projects: ['Projects', 'Lab work'],
   skills: ['Skills', 'Tools and methods'],
-  certs: ['Certifications', 'Training'],
   articles: ['Articles', 'Write-ups'],
   contact: ['Contact', 'Get in touch'],
 };
@@ -86,23 +85,6 @@ function Skills() {
   );
 }
 
-function Certs() {
-  return (
-    <ul className="space-y-3">
-      {CERTIFICATIONS.map((c, i) => (
-        <li
-          key={`${c.title}${i}`}
-          data-reveal
-          className={`rounded-xl border p-4 ${c.placeholder ? 'border-dashed border-soc-line text-soc-muted' : 'border-soc-line bg-white/[0.03]'}`}
-        >
-          <h3 className="text-[15px] font-semibold">{c.title}</h3>
-          <p className="mt-1 text-sm text-soc-muted">{c.text}</p>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 function Articles() {
   return (
     <div className="space-y-3">
@@ -140,7 +122,7 @@ function Contact() {
   );
 }
 
-const VIEW = { about: About, projects: Projects, skills: Skills, certs: Certs, articles: Articles, contact: Contact };
+const VIEW = { about: About, projects: Projects, skills: Skills, articles: Articles, contact: Contact };
 
 export default function Panel({ section, onClose }) {
   const ref = useRef(null);

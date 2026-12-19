@@ -224,7 +224,7 @@ function ServerRack({ onSelect }) {
         visible={false}
         onClick={(e) => {
           e.stopPropagation();
-          onSelect('certs');
+          onSelect('contact');
         }}
         onPointerOver={() => (document.body.style.cursor = 'pointer')}
         onPointerOut={() => (document.body.style.cursor = '')}

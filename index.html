@@ -3,6 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <script>
+      // Mobil: 3D sahne yüklenmeden eski portfolyoya yönlen. Masaüstünde ?desktop ile zorla.
+      if (!/[?&]desktop\b/.test(location.search) && matchMedia('(max-width: 820px), (hover: none) and (pointer: coarse)').matches) {
+        location.replace('./classic.html');
+      }
+    </script>
     <meta name="theme-color" content="#070b14" />
     <meta
       name="description"
