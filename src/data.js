@@ -58,3 +58,24 @@ export const ARTICLES = {
   // Makale ekle: { title: '...', url: '...' }
   items: [],
 };
+
+// Incident Mode senaryosu (simülasyon, gerçek olay değil).
+export const INCIDENT = {
+  id: '#2026-001',
+  alert: 'Suspicious PowerShell Execution',
+  host: 'WIN-CLIENT-05',
+  mitre: 'T1059.001 PowerShell',
+  severity: 'HIGH',
+  status: 'Investigating',
+  timeline: [
+    ['09:12', 'Alert Generated'],
+    ['09:15', 'Analyst Review'],
+    ['09:20', 'IOC Search'],
+    ['09:35', 'Containment'],
+  ],
+  iocs: [
+    ['IP', '203.0.113.50', true],
+    ['Domain', 'update-check.example', true],
+    ['Hash', 'a41f…9c2e', false],
+  ],
+};

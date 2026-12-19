@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import BootSequence from './components/BootSequence.jsx';
 import Hud from './components/Hud.jsx';
+import IncidentMode from './components/IncidentMode.jsx';
 import Panel from './components/Panel.jsx';
 
 // Three.js ayrı parçada yüklenir: boot ekranı anında açılır, sahne arkada hazırlanır.
@@ -22,6 +23,7 @@ export default function App() {
   const [revealed, setRevealed] = useState(false);
   const [bootGone, setBootGone] = useState(false);
   const [view, setView] = useState(ROOM);
+  const [incident, setIncident] = useState(false);
   const { section, mode } = view;
   const webgl = useMemo(hasWebGL, []);
 
@@ -48,16 +50,17 @@ export default function App() {
     <div className="relative h-full w-full overflow-hidden bg-soc-bg">
       {webgl ? (
         <Suspense fallback={null}>
-          <Scene section={section} active={revealed} onSelect={pick} onBack={back} />
+          <Scene section={section} active={revealed} incident={incident} onSelect={pick} onBack={back} />
         </Suspense>
       ) : (
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,#10233f_0%,#070b14_65%)]" />
       )}
 
-      <Hud section={section} ready={revealed} onSelect={menu} />
+      <Hud section={section} ready={revealed} onSelect={menu} quiet={incident} />
+      <IncidentMode ready={revealed} active={incident} onToggle={() => setIncident((v) => !v)} />
       <Panel section={revealed && mode === 'full' ? section : null} onClose={back} />
       {revealed && mode === 'inspect' && (
-        <p className="pointer-events-none absolute inset-x-0 bottom-6 z-10 text-center text-xs tracking-wide text-soc-muted">
+        <p className={`pointer-events-none absolute inset-x-0 z-10 ${incident ? 'bottom-[15.5rem]' : 'bottom-6'} text-center text-xs tracking-wide text-soc-muted`}>
           Click again to open the dashboard · Esc or click outside to go back
         </p>
       )}

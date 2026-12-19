@@ -2,16 +2,30 @@ import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { drawEdr, drawMitre, drawSplunk } from './screens.js';
+import { drawIncidentAlerts, drawIncidentHost, drawIncidentTimeline } from './incidentScreens.js';
 
 const SW = 1.44;
 const SH = 0.81;
 const DESK_TOP = 0.98;
 
+// Açılış sekansı: `active` olduktan sonra geçen süre (sn).
+function useSince(active) {
+  const since = useRef(0);
+  useFrame((_, dt) => {
+    if (active) since.current += dt;
+  });
+  return since;
+}
+
 /* ---------- Monitör ---------- */
-function Monitor({ position, rotation = [0, 0, 0], draw, section, onSelect, dim = false }) {
+function Monitor({ position, rotation = [0, 0, 0], draw, drawAlt, section, onSelect, dim = false, incident = false, active = true, delay = 0 }) {
   const mat = useRef();
   const dimRef = useRef(false);
   dimRef.current = dim;
+  const drawRef = useRef(draw);
+  drawRef.current = incident && drawAlt ? drawAlt : draw;
+  const since = useSince(active);
+  const bright = useRef(1);
   const ctxRef = useRef(null);
   const acc = useRef(1);
   const hover = useRef(false);
@@ -33,15 +47,25 @@ function Monitor({ position, rotation = [0, 0, 0], draw, section, onSelect, dim 
     return () => tex.dispose();
   }, [canvas, tex, draw]);
 
+  // Mod değişince ekranı hemen yeniden çiz
+  useEffect(() => {
+    acc.current = 1;
+  }, [incident]);
+
   useFrame((state, dt) => {
     acc.current += dt;
     if (acc.current > 0.3 && ctxRef.current) {
       acc.current = 0;
-      draw(ctxRef.current, 1024, 576, state.clock.elapsedTime);
+      drawRef.current(ctxRef.current, 1024, 576, state.clock.elapsedTime);
       tex.needsUpdate = true;
     }
     const m = mat.current;
-    if (m) m.color.setScalar(THREE.MathUtils.damp(m.color.r, hover.current ? 1.2 : dimRef.current ? 0.4 : 1, 10, dt));
+    if (m) {
+      bright.current = THREE.MathUtils.damp(bright.current, hover.current ? 1.2 : dimRef.current ? 0.4 : 1, 10, dt);
+      // Ekran açılışı: gecikmeden sonra 0.7 sn'de yumuşakça yanar
+      const on = THREE.MathUtils.smoothstep((since.current - delay) / 0.7, 0, 1);
+      m.color.setScalar(bright.current * on);
+    }
   });
 
   return (
@@ -161,8 +185,9 @@ function Desk() {
 const UNITS = 9;
 const LEDS_PER_UNIT = 6;
 
-function ServerRack({ onSelect }) {
+function ServerRack({ onSelect, active = true }) {
   const leds = useRef();
+  const since = useSince(active);
   const acc = useRef(0);
   const color = useMemo(() => new THREE.Color(), []);
   const seeds = useMemo(
@@ -177,17 +202,17 @@ function ServerRack({ onSelect }) {
       for (let l = 0; l < LEDS_PER_UNIT; l++) {
         m.makeTranslation(0.17 + l * 0.04, 0.3 + u * 0.215, 0.475);
         leds.current.setMatrixAt(i, m);
-        leds.current.setColorAt(i, color.set('#1a3558'));
+        leds.current.setColorAt(i, color.set(active ? '#1a3558' : '#05080f'));
         i++;
       }
     }
     leds.current.instanceMatrix.needsUpdate = true;
     leds.current.instanceColor.needsUpdate = true;
-  }, [color]);
+  }, [color]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useFrame((state, dt) => {
     acc.current += dt;
-    if (acc.current < 0.18) return;
+    if (since.current < 2.8 || acc.current < 0.18) return; // LED'ler monitörlerden sonra yanar
     acc.current = 0;
     const t = state.clock.elapsedTime;
     seeds.forEach((sd, i) => {
@@ -288,7 +313,25 @@ function Backdrop() {
 
 const Y = DESK_TOP + 0.8;
 
-function SocRoom({ onSelect, focus }) {
+/* ---------- Işık: Incident Mode'da hafif kırmızı alarm ---------- */
+function LightRig({ incident }) {
+  const blue = useRef();
+  const red = useRef();
+  useFrame((state, dt) => {
+    const t = state.clock.elapsedTime;
+    const d = Math.min(dt, 0.05);
+    blue.current.intensity = THREE.MathUtils.damp(blue.current.intensity, incident ? 11 : 20, 3, d);
+    red.current.intensity = THREE.MathUtils.damp(red.current.intensity, incident ? 9 + 2.5 * Math.sin(t * 2.4) : 0, 3, d);
+  });
+  return (
+    <>
+      <pointLight ref={blue} position={[0, 2.6, -1.4]} intensity={20} color="#3b9dff" distance={10} decay={2} />
+      <pointLight ref={red} position={[0, 2.2, 0.6]} intensity={0} color="#ff3b30" distance={9} decay={2} />
+    </>
+  );
+}
+
+function SocRoom({ onSelect, focus, active = true, incident = false }) {
   return (
     <group>
       <color attach="background" args={['#070b14']} />
@@ -296,17 +339,17 @@ function SocRoom({ onSelect, focus }) {
 
       <hemisphereLight args={['#a9ccff', '#0a1020', 1.7]} />
       <directionalLight position={[2, 5, 4]} intensity={1.3} color="#d6e6ff" />
-      <pointLight position={[0, 2.6, -1.4]} intensity={20} color="#3b9dff" distance={10} decay={2} />
+      <LightRig incident={incident} />
       <pointLight position={[0, 1.6, 1.6]} intensity={9} color="#5aaeff" distance={6} decay={2} />
 
       <Backdrop />
       <Desk />
-      <Monitor position={[-1.55, Y, -0.3]} rotation={[0, 0.3, 0]} draw={drawSplunk} section="projects" onSelect={onSelect} dim={!!focus && focus !== 'projects'} />
-      <Monitor position={[0, Y, -0.42]} draw={drawMitre} section="skills" onSelect={onSelect} dim={!!focus && focus !== 'skills'} />
-      <Monitor position={[1.55, Y, -0.3]} rotation={[0, -0.3, 0]} draw={drawEdr} section="articles" onSelect={onSelect} dim={!!focus && focus !== 'articles'} />
+      <Monitor position={[-1.55, Y, -0.3]} rotation={[0, 0.3, 0]} draw={drawSplunk} drawAlt={drawIncidentAlerts} incident={incident} active={active} delay={0.9} section="projects" onSelect={onSelect} dim={!!focus && focus !== 'projects'} />
+      <Monitor position={[0, Y, -0.42]} draw={drawMitre} drawAlt={drawIncidentTimeline} incident={incident} active={active} delay={1.5} section="skills" onSelect={onSelect} dim={!!focus && focus !== 'skills'} />
+      <Monitor position={[1.55, Y, -0.3]} rotation={[0, -0.3, 0]} draw={drawEdr} drawAlt={drawIncidentHost} incident={incident} active={active} delay={2.1} section="articles" onSelect={onSelect} dim={!!focus && focus !== 'articles'} />
       <Keyboard />
       <Mouse />
-      <ServerRack onSelect={onSelect} />
+      <ServerRack onSelect={onSelect} active={active} />
     </group>
   );
 }

@@ -6,7 +6,7 @@ import SocRoom from './three/SocRoom.jsx';
 
 // Her bölüm için kamera pozisyonu ve bakış noktası.
 const VIEWS = {
-  intro: { pos: [0, 3.2, 9.5], look: [0, 1.4, 0], fit: 0 },
+  intro: { pos: [0, 2.3, 15.5], look: [0, 1.5, 0], fit: 0 }, // giriş: odanın dışından
   home: { pos: [0, 1.8, 5.6], look: [0, 1.4, 0], fit: 5.6 },
   about: { pos: [0.4, 1.9, 4.8], look: [0, 1.5, 0], fit: 5.4 },
   projects: { pos: [-0.96, 1.8, 1.61], look: [-1.55, 1.78, -0.3], fit: 2.2 },
@@ -29,6 +29,7 @@ function target(key, aspect) {
 function Rig({ section, active }) {
   const { camera, size, pointer } = useThree();
   const aspect = size.width / size.height;
+  const prevKey = useRef('intro');
   const st = useRef({
     p: new THREE.Vector3(...VIEWS.intro.pos),
     l: new THREE.Vector3(...VIEWS.intro.look),
@@ -41,7 +42,10 @@ function Rig({ section, active }) {
     const key = active ? section || 'home' : 'intro';
     const t = target(key, aspect);
     const s = st.current;
-    const tw = gsap.timeline({ defaults: { duration: 1.2, ease: 'power3.inOut', overwrite: 'auto' } });
+    // Açılışta kamera yavaş ve sinematik ilerler; bölümler arası geçiş daha hızlı.
+    const opening = prevKey.current === 'intro' && key === 'home';
+    prevKey.current = key;
+    const tw = gsap.timeline({ defaults: { duration: opening ? 4.2 : 1.2, ease: opening ? 'power2.inOut' : 'power3.inOut', overwrite: 'auto' } });
     tw.to(s.p, { x: t.p.x, y: t.p.y, z: t.p.z }, 0).to(s.l, { x: t.l.x, y: t.l.y, z: t.l.z }, 0);
     return () => tw.kill();
   }, [section, active, aspect]);
@@ -57,7 +61,7 @@ function Rig({ section, active }) {
   return null;
 }
 
-export default function Scene({ section, active, onSelect, onBack }) {
+export default function Scene({ section, active, incident, onSelect, onBack }) {
   return (
     <Canvas
       className="!absolute inset-0"
@@ -72,7 +76,7 @@ export default function Scene({ section, active, onSelect, onBack }) {
       <Rig section={section} active={active} />
       {/* Monitör/rack dışında bir nesneye tıklamak bir kademe geri döner (monitörler olayı durdurur). */}
       <group onClick={onBack}>
-        <SocRoom onSelect={onSelect} focus={section} />
+        <SocRoom onSelect={onSelect} focus={section} active={active} incident={incident} />
       </group>
     </Canvas>
   );

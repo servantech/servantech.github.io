@@ -10,15 +10,15 @@ export const NAV = [
   { id: 'contact', label: 'Contact' },
 ];
 
-export default function Hud({ section, ready, onSelect }) {
+export default function Hud({ section, ready, onSelect, quiet = false }) {
   const hero = useRef(null);
   const header = useRef(null);
 
   useLayoutEffect(() => {
     if (!ready) return undefined;
     const ctx = gsap.context(() => {
-      gsap.fromTo(header.current, { autoAlpha: 0, y: -12 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'power2.out', delay: 0.2 });
-      gsap.fromTo('[data-hero]', { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.1, ease: 'power3.out', delay: 0.6 });
+      gsap.fromTo(header.current, { autoAlpha: 0, y: -12 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'power2.out', delay: 2.6 });
+      gsap.fromTo('[data-hero]', { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.1, ease: 'power3.out', delay: 3.2 });
     });
     return () => ctx.revert();
   }, [ready]);
@@ -52,7 +52,7 @@ export default function Hud({ section, ready, onSelect }) {
       <section
         ref={hero}
         className={`pointer-events-none absolute bottom-6 left-4 z-10 max-w-md transition-opacity duration-500 md:bottom-10 md:left-10 ${
-          section ? 'opacity-0' : 'opacity-100'
+          section || quiet ? 'opacity-0' : 'opacity-100'
         } ${ready ? '' : 'invisible'}`}
       >
         <p data-hero className="invisible mb-2 text-[11px] font-medium uppercase tracking-[0.24em] text-soc-accent">

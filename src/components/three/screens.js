@@ -1,6 +1,6 @@
 // Monitör içerikleri: gerçek veri değil, demo arayüz. Canvas 2D ile çizilir (hafif).
 
-const C = {
+export const C = {
   bg: '#0a111f',
   bar: '#0d1627',
   panel: '#101a2e',
@@ -14,19 +14,19 @@ const C = {
   low: '#4f8fd9',
   ok: '#4ec9a0',
 };
-const SANS = 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
-const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+export const SANS = 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+export const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 
 const pad = (n) => String(n).padStart(2, '0');
 const hhmmss = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 
-function rr(ctx, x, y, w, h, r = 8) {
+export function rr(ctx, x, y, w, h, r = 8) {
   ctx.beginPath();
   if (ctx.roundRect) ctx.roundRect(x, y, w, h, r);
   else ctx.rect(x, y, w, h);
 }
 
-function card(ctx, x, y, w, h) {
+export function card(ctx, x, y, w, h) {
   ctx.fillStyle = C.panel;
   rr(ctx, x, y, w, h, 10);
   ctx.fill();
@@ -35,7 +35,7 @@ function card(ctx, x, y, w, h) {
   ctx.stroke();
 }
 
-function text(ctx, s, x, y, { size = 16, color = C.text, weight = 400, font = SANS, align = 'left' } = {}) {
+export function text(ctx, s, x, y, { size = 16, color = C.text, weight = 400, font = SANS, align = 'left' } = {}) {
   ctx.font = `${weight} ${size}px ${font}`;
   ctx.fillStyle = color;
   ctx.textAlign = align;
@@ -43,20 +43,20 @@ function text(ctx, s, x, y, { size = 16, color = C.text, weight = 400, font = SA
   ctx.fillText(s, x, y);
 }
 
-function fit(ctx, s, maxW) {
+export function fit(ctx, s, maxW) {
   if (ctx.measureText(s).width <= maxW) return s;
   while (s.length > 1 && ctx.measureText(`${s}…`).width > maxW) s = s.slice(0, -1);
   return `${s}…`;
 }
 
-function chip(ctx, label, x, y, color, w = 72) {
+export function chip(ctx, label, x, y, color, w = 72) {
   ctx.fillStyle = `${color}26`;
   rr(ctx, x, y, w, 22, 11);
   ctx.fill();
   text(ctx, label, x + w / 2, y + 16, { size: 12, weight: 600, color, align: 'center' });
 }
 
-function frame(ctx, w, h, title) {
+export function frame(ctx, w, h, title) {
   ctx.fillStyle = C.bg;
   ctx.fillRect(0, 0, w, h);
   ctx.fillStyle = C.bar;
