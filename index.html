@@ -10,7 +10,7 @@
         history.replaceState(null, '', redirected);
       }
       // Mobil/dokunmatik: 3D sahne yüklenmeden eski portfolyoya yönlen.
-      if (!location.pathname.replace(/\/+$/, '').endsWith('/admin') && matchMedia('(max-width: 820px), (hover: none) and (pointer: coarse)').matches) {
+      if (matchMedia('(max-width: 820px), (hover: none) and (pointer: coarse)').matches) {
         const pathId = location.pathname.split('/').filter(Boolean).pop();
         const hash = pathId && pathId !== 'index.html' ? `#${pathId}` : location.hash;
         location.replace(`./classic.html${hash}`);

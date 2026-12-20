@@ -4,7 +4,6 @@ import Hud from './components/Hud.jsx';
 import IncidentMode from './components/IncidentMode.jsx';
 import HoverTag from './components/HoverTag.jsx';
 import Panel from './components/Panel.jsx';
-import Admin from './components/Admin.jsx';
 import { getEnabledSections, usePortfolioContent } from './contentStore.js';
 
 // Three.js ayrı parçada yüklenir: boot ekranı anında açılır, sahne arkada hazırlanır.
@@ -23,9 +22,6 @@ function hasWebGL() {
 const ROOM = { section: null, mode: 'room', direct: false };
 
 export default function App() {
-  if (typeof window !== 'undefined' && window.location.pathname.replace(/\/+$/, '').endsWith('/admin')) {
-    return <Admin />;
-  }
   const content = usePortfolioContent();
   const sections = content ? getEnabledSections(content) : [];
   const [revealed, setRevealed] = useState(false);
