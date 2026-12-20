@@ -19,8 +19,18 @@ function useSince(active) {
   return since;
 }
 
+function drawPreview(ctx, w, h, title) {
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = 'rgba(7,11,20,0.62)';
+  ctx.fillRect(0, 0, w, h);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#eaf2ff';
+  ctx.font = '700 150px ui-sans-serif, system-ui, "Segoe UI", sans-serif';
+  ctx.fillText(title, w / 2, h / 2 + 50);
+}
+
 /* ---------- Monitör ---------- */
-function Monitor({ position, rotation = [0, 0, 0], draw, drawAlt, section, onSelect, onHover, focus = false, dim = false, incident = false, active = true, delay = 0 }) {
+function Monitor({ position, rotation = [0, 0, 0], draw, drawAlt, section, onSelect, onHover, preview, focus = false, dim = false, incident = false, active = true, delay = 0 }) {
   const mat = useRef();
   const dimRef = useRef(false);
   dimRef.current = dim;
@@ -32,9 +42,21 @@ function Monitor({ position, rotation = [0, 0, 0], draw, drawAlt, section, onSel
   const incidentRef = useRef(false);
   incidentRef.current = incident;
   const bright = useRef(1);
+  const veil = useRef();
+  const caretRef = useRef(-1);
   const ctxRef = useRef(null);
   const acc = useRef(1);
   const hover = useRef(false);
+
+  const pv = useMemo(() => {
+    if (!preview) return null;
+    const c = document.createElement('canvas');
+    c.width = 1024;
+    c.height = 576;
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return { canvas: c, tex: t };
+  }, [preview]);
 
   const { canvas, tex } = useMemo(() => {
     const canvas = document.createElement('canvas');
@@ -64,6 +86,16 @@ function Monitor({ position, rotation = [0, 0, 0], draw, drawAlt, section, onSel
       acc.current = 0;
       drawRef.current(ctxRef.current, 1024, 576, state.clock.elapsedTime);
       tex.needsUpdate = true;
+    }
+    if (pv && veil.current) {
+      const caret = Math.floor(state.clock.elapsedTime * 1.6) % 2;
+      if (caret !== caretRef.current) {
+        caretRef.current = caret;
+        drawPreview(pv.canvas.getContext('2d'), 1024, 576, preview);
+        pv.tex.needsUpdate = true;
+      }
+      const show = !focusRef.current && !incidentRef.current && since.current - delay > 0.9;
+      veil.current.opacity = THREE.MathUtils.damp(veil.current.opacity, show ? 1 : 0, 6, dt);
     }
     const m = mat.current;
     if (m) {
@@ -101,6 +133,12 @@ function Monitor({ position, rotation = [0, 0, 0], draw, drawAlt, section, onSel
         <planeGeometry args={[SW, SH]} />
         <meshBasicMaterial ref={mat} map={tex} toneMapped={false} />
       </mesh>
+      {pv && (
+        <mesh position={[0, 0, 0.0285]} raycast={() => null}>
+          <planeGeometry args={[SW, SH]} />
+          <meshBasicMaterial ref={veil} map={pv.tex} transparent opacity={0} depthWrite={false} toneMapped={false} />
+        </mesh>
+      )}
       <mesh position={[0, -0.62, -0.06]}>
         <boxGeometry args={[0.1, 0.34, 0.05]} />
         <meshStandardMaterial color="#0b111d" roughness={0.5} metalness={0.6} />
@@ -383,9 +421,9 @@ function SocRoom({ onSelect, onHover, focus, active = true, incident = false }) 
       <Backdrop />
       <Ambience onSelect={onSelect} onHover={onHover} />
       <Desk />
-      {monitorSections.left && <Monitor {...MONITORS.projects} focus={!!focus} draw={drawSplunk} drawAlt={drawIncidentAlerts} incident={incident} active={active} delay={1.3} section={monitorSections.left.id} onSelect={onSelect} onHover={onHover} dim={!!focus && focus !== 'projects'} />}
-      {monitorSections.center && <Monitor {...MONITORS.skills} focus={!!focus} draw={drawMitre} drawAlt={drawIncidentTimeline} incident={incident} active={active} delay={1.9} section={monitorSections.center.id} onSelect={onSelect} onHover={onHover} dim={!!focus && focus !== 'skills'} />}
-      {monitorSections.right && <Monitor {...MONITORS.about} focus={!!focus} draw={drawEdr} drawAlt={drawIncidentHost} incident={incident} active={active} delay={2.5} section={monitorSections.right.id} onSelect={onSelect} onHover={onHover} dim={!!focus && focus !== 'about'} />}
+      {monitorSections.left && <Monitor {...MONITORS.projects} preview={monitorSections.left.title.toUpperCase()} focus={!!focus} draw={drawSplunk} drawAlt={drawIncidentAlerts} incident={incident} active={active} delay={1.3} section={monitorSections.left.id} onSelect={onSelect} onHover={onHover} dim={!!focus && focus !== 'projects'} />}
+      {monitorSections.center && <Monitor {...MONITORS.skills} preview={monitorSections.center.title.toUpperCase()} focus={!!focus} draw={drawMitre} drawAlt={drawIncidentTimeline} incident={incident} active={active} delay={1.9} section={monitorSections.center.id} onSelect={onSelect} onHover={onHover} dim={!!focus && focus !== 'skills'} />}
+      {monitorSections.right && <Monitor {...MONITORS.about} preview={monitorSections.right.title.toUpperCase()} focus={!!focus} draw={drawEdr} drawAlt={drawIncidentHost} incident={incident} active={active} delay={2.5} section={monitorSections.right.id} onSelect={onSelect} onHover={onHover} dim={!!focus && focus !== 'about'} />}
       <Keyboard />
       <Mouse />
       <ServerRack onSelect={onSelect} onHover={onHover} active={active} contactSection={sections.find((section) => section.id === 'contact')?.id || null} />
