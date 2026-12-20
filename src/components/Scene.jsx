@@ -7,6 +7,7 @@ import SocRoom, { MONITORS, SH, SW } from './three/SocRoom.jsx';
 // Her bölüm için kamera pozisyonu ve bakış noktası.
 const VIEWS = {
   intro: { pos: [0, 2.3, 15.5], look: [0, 1.5, 0], fit: 0 }, // giriş: odanın dışından
+  overview: { pos: [0, 2.05, 10.0], look: [0, 1.45, 0], fit: 5.8 }, // erişim sonrası tüm oda
   home: { pos: [0, 1.75, 5.0], look: [0, 1.45, 0], fit: 4.9 },
   about: { pos: [0.96, 1.8, 1.61], look: [1.55, 1.78, -0.3], fit: 2.2 },
   projects: { pos: [-0.96, 1.8, 1.61], look: [-1.55, 1.78, -0.3], fit: 2.2 },
@@ -76,6 +77,18 @@ function Rig({ section, active }) {
     // Açılışta kamera yavaş ve sinematik ilerler; bölümler arası geçiş daha hızlı.
     const opening = prevKey.current === 'intro' && key === 'home';
     prevKey.current = key;
+    if (opening) {
+      const overview = target('overview', aspect);
+      const home = target('home', aspect);
+      const tw = gsap.timeline({ defaults: { overwrite: 'auto' } });
+      tw
+        .to(s.p, { x: overview.p.x, y: overview.p.y, z: overview.p.z, duration: 4.0, ease: 'power2.inOut' }, 0)
+        .to(s.l, { x: overview.l.x, y: overview.l.y, z: overview.l.z, duration: 4.0, ease: 'power2.inOut' }, 0)
+        .to({}, { duration: 2.2 })
+        .to(s.p, { x: home.p.x, y: home.p.y, z: home.p.z, duration: 2.8, ease: 'power3.inOut' })
+        .to(s.l, { x: home.l.x, y: home.l.y, z: home.l.z, duration: 2.8, ease: 'power3.inOut' }, '<');
+      return () => tw.kill();
+    }
     const tw = gsap.timeline({ defaults: { duration: opening ? 4.2 : 1.2, ease: opening ? 'power2.inOut' : 'power3.inOut', overwrite: 'auto' } });
     tw.to(s.p, { x: t.p.x, y: t.p.y, z: t.p.z }, 0).to(s.l, { x: t.l.x, y: t.l.y, z: t.l.z }, 0);
     return () => tw.kill();

@@ -192,6 +192,33 @@ const contentReady=fetch('./content/portfolio.json',{cache:'no-store'}).then(r=>
 })();
 
 // terminal sections
+let logoutReady=false, logoutStarted=false, logoutVisible=false;
+async function startLogoutSequence(){
+  if(calm||!logoutReady||!logoutVisible||logoutStarted) return;
+  const end=$('#end');
+  if(!end) return;
+  const rows=[...end.children];
+  if(!rows.length) return;
+  logoutStarted=true;
+  rows.forEach(row=>row.style.visibility='hidden');
+  for(let k=0;k<rows.length;k++){
+    const full=k===0?'servan@soc:~$ exit':k===1?'[ OK ] Analyst session closed':k===2?'[ OK ] Workspace secured':'Monitoring continues...';
+    const row=rows[k];
+    row.style.visibility='visible';
+    row.classList.add('in');
+    row.innerHTML='';
+    const temp=document.createElement('span');
+    row.append(temp);
+    for(let c=1;c<=full.length;c++){
+      temp.textContent=full.slice(0,c);
+      await wait(45);
+    }
+    if(k<rows.length-1){
+      row.classList.add('old');
+      await wait(550);
+    }
+  }
+}
 async function terminal(term,section){
   await contentReady;
   const out=term.querySelector('.section-out');
@@ -267,6 +294,10 @@ async function terminal(term,section){
   }
   span('p','servan@soc:~$ '); span('cur','');
   term.dataset.complete='1';
+  if(section.id==='contact'||section.mobile?.terminal==='contact'){
+    logoutReady=true;
+    startLogoutSequence();
+  }
 }
 async function buildMobileSections(){
   await contentReady;
@@ -324,29 +355,16 @@ addEventListener('hashchange',()=>{
 });
 buildMobileSections();
 
-// closing sequence: lines are typed once the footer is visible
-(()=>{
-  if(calm) return;
-  const end=$('#end'), rows=[...end.children], cursor=end.querySelector('.cur');
-  const parts=rows.map(r=>[...r.childNodes].filter(n=>n!==cursor&&n.textContent.trim()).map(n=>{const t=n.nodeType===3?n:n.firstChild, full=t.textContent.replace(/\s+$/,'');return [t,full]}));
-  parts.flat().forEach(([t])=>t.textContent=''); rows.forEach(r=>r.style.visibility='hidden');
-  new IntersectionObserver(async(e,o)=>{
-    if(!e[0].isIntersecting) return;
-    const waitForSections=async()=>{
-      const terms=[...document.querySelectorAll('.section-term')];
-      if(terms.length&&terms.every(term=>term.dataset.complete==='1')) return true;
-      await wait(200);
-      return waitForSections();
-    };
-    if(!await waitForSections()) return;
-    o.disconnect();
-    for(let k=0;k<rows.length;k++){
-      rows[k].style.visibility='visible'; rows[k].classList.add('in'); rows[k].append(cursor);
-      for(const [t,full] of parts[k]) for(let c=1;c<=full.length;c++){t.textContent=full.slice(0,c);await wait(45)}
-      await wait(550); if(k<rows.length-1) rows[k].classList.add('old');
+// closing sequence: starts only after the Contact terminal completes and the footer becomes visible
+const end=$('#end');
+if(end){
+  new IntersectionObserver(entries=>{
+    if(entries.some(entry=>entry.isIntersecting)){
+      logoutVisible=true;
+      startLogoutSequence();
     }
-  },{threshold:.4}).observe(end);
-})();
+  },{threshold:.35}).observe(end);
+}
 
 // demo numbers
 let a=124,i=117,e=7; const pts=Array.from({length:40},(_,k)=>30+Math.sin(k/3)*10+Math.random()*12);

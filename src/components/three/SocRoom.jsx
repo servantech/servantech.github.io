@@ -31,7 +31,30 @@ function drawPreview(ctx, w, h, p, caret) {
   ctx.fillText(p.title, w / 2, h / 2 + 10);
   ctx.fillStyle = '#3b9dff';
   ctx.font = '600 44px ui-monospace, Consolas, monospace';
-  ctx.fillText(caret ? '_' : ' ', w / 2, h / 2 + 90);
+  const sub = (p.sub || '').trim();
+  if (!sub) {
+    ctx.fillText(caret ? '_' : ' ', w / 2, h / 2 + 90);
+    return;
+  }
+  const maxWidth = w - 100;
+  const words = sub.split(/\s+/);
+  const lines = [];
+  let line = '';
+  words.forEach((word) => {
+    const test = line ? `${line} ${word}` : word;
+    if (ctx.measureText(test).width <= maxWidth) {
+      line = test;
+    } else {
+      if (line) lines.push(line);
+      line = word;
+    }
+  });
+  if (line) lines.push(line);
+  const firstY = h / 2 + 86;
+  lines.slice(0, 2).forEach((text, index) => {
+    const isLast = index === Math.min(lines.length, 2) - 1;
+    ctx.fillText(isLast && caret ? `${text}_` : text, w / 2, firstY + index * 50);
+  });
 }
 
 /* ---------- Monitör ---------- */
@@ -418,14 +441,14 @@ function SocRoom({ onSelect, onHover, focus, active = true, incident = false }) 
   const previewFor = (section) => section ? {
     title: section.title.toUpperCase(),
     sub: section.contentType === 'cards'
-      ? (section.content || []).slice(0, 3).flatMap((item) => item.tags || []).slice(0, 4).join(' | ')
+      ? `${(section.content || []).length} portfolio projects`
       : section.contentType === 'groups'
-        ? (section.content || []).slice(0, 4).map((item) => item.title || item.group).join(' | ')
+        ? `${(section.content || []).length} security skill groups`
         : section.contentType === 'contact'
-          ? section.content?.text || ''
+          ? 'SOC contact channels'
           : section.contentType === 'links'
-            ? (section.content || []).slice(0, 3).map((item) => item.tag).filter(Boolean).join(' | ')
-            : section.content?.join?.(' | ') || section.content?.text || content.profile.role,
+            ? `${(section.content || []).length} published articles`
+            : `${content.profile.role} profile`,
   } : null;
   return (
     <group>
