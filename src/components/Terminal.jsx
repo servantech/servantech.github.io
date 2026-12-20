@@ -3,7 +3,7 @@ import gsap from 'gsap';
 import { getEnabledSections, usePortfolioContent } from '../contentStore.js';
 
 // Simüle edilmiş Linux terminali: gerçek shell yok, içerik data.js'ten üretilir.
-const USER = 'servan@soc';
+const PROMPT = 'servan@soc:~$';
 const L = (t, k, href) => ({ t, k, href });
 const BLANK = L('');
 
@@ -117,10 +117,7 @@ function Line({ l }) {
 }
 
 const Prompt = () => (
-  <span className="shrink-0 select-none">
-    <span className="text-soc-accent">{USER}</span>
-    <span className="text-soc-muted">:~$ </span>
-  </span>
+  <span className="mr-[1ch] shrink-0 select-none text-soc-accent">{PROMPT}</span>
 );
 
 export default function Terminal({ section, startDelay = 0, onClose }) {
@@ -208,7 +205,7 @@ export default function Terminal({ section, startDelay = 0, onClose }) {
       <div className="flex items-center justify-between border-b border-soc-line bg-[#0d1627] px-[1em] py-[0.55em]">
         <div className="flex items-center gap-2.5">
           <span className="h-2.5 w-2.5 rounded-[3px] bg-soc-accent" />
-          <span className="font-mono text-[0.85em] text-soc-text">{USER}: ~</span>
+          <span className="font-mono text-[0.85em] text-soc-text">{PROMPT}</span>
         </div>
         <div className="flex items-center gap-4">
           <span className="text-[0.78em] text-soc-muted">SIMULATED · demo shell</span>
