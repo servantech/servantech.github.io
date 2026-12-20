@@ -39,6 +39,76 @@ function LightCone() {
   );
 }
 
+function Lamp({ shiftMode, onShiftToggle }) {
+  const cord = useRef();
+  const pull = useRef(0);
+  const target = useRef(0);
+  const startY = useRef(0);
+  const dragging = useRef(false);
+
+  useFrame((_, dt) => {
+    pull.current = THREE.MathUtils.damp(pull.current, target.current, 14, dt);
+    if (cord.current) {
+      cord.current.position.y = -0.48 - pull.current;
+      cord.current.scale.y = 1 + pull.current * 2.2;
+    }
+  });
+
+  const down = (event) => {
+    event.stopPropagation();
+    dragging.current = true;
+    startY.current = event.clientY;
+    event.target.setPointerCapture?.(event.pointerId);
+  };
+  const move = (event) => {
+    if (!dragging.current) return;
+    target.current = Math.max(0, Math.min(0.42, (event.clientY - startY.current) / 110));
+  };
+  const up = (event) => {
+    if (!dragging.current) return;
+    dragging.current = false;
+    if (target.current >= 0.28) onShiftToggle?.();
+    target.current = 0;
+    event.target.releasePointerCapture?.(event.pointerId);
+  };
+
+  return (
+    <group position={[0, 4.1, -0.55]}>
+      <mesh position={[0, 0, 0]}>
+        <cylinderGeometry args={[0.03, 0.03, 0.22, 10]} />
+        <meshStandardMaterial color="#0b111d" metalness={0.6} roughness={0.4} />
+      </mesh>
+      <mesh position={[0, -0.14, 0]}>
+        <coneGeometry args={[0.34, 0.22, 20, 1, true]} />
+        <meshStandardMaterial color={shiftMode === 'day' ? '#d9e6ef' : '#17233d'} roughness={0.55} metalness={0.35} side={THREE.DoubleSide} />
+      </mesh>
+      <mesh position={[0, -0.33, 0]}>
+        <sphereGeometry args={[0.055, 12, 8]} />
+        <meshBasicMaterial color={shiftMode === 'day' ? '#fff3c4' : '#7fbaff'} toneMapped={false} />
+      </mesh>
+      <group
+        ref={cord}
+        position={[0.24, -0.48, 0]}
+        onPointerDown={down}
+        onPointerMove={move}
+        onPointerUp={up}
+        onPointerOut={() => {
+          if (!dragging.current) target.current = 0;
+        }}
+      >
+        <mesh position={[0, -0.18, 0]}>
+          <cylinderGeometry args={[0.008, 0.008, 0.36, 8]} />
+          <meshBasicMaterial color={shiftMode === 'day' ? '#9ba9b7' : '#4f8ec9'} />
+        </mesh>
+        <mesh position={[0, -0.38, 0]} onPointerOver={() => { document.body.style.cursor = 'grab'; }} onPointerOut={() => { document.body.style.cursor = ''; }}>
+          <sphereGeometry args={[0.035, 10, 8]} />
+          <meshStandardMaterial color="#b8c5d2" roughness={0.35} metalness={0.5} />
+        </mesh>
+      </group>
+    </group>
+  );
+}
+
 const DUST = 90;
 
 function Dust() {
@@ -133,13 +203,14 @@ function IdBadge({ onSelect, onHover }) {
   );
 }
 
-export default function Ambience({ onSelect, onHover }) {
+export default function Ambience({ onSelect, onHover, shiftMode = 'night', onShiftToggle }) {
   return (
     <group>
       <Grids />
       <CeilingLeds />
       <LightCone />
       <Dust />
+      <Lamp shiftMode={shiftMode} onShiftToggle={onShiftToggle} />
       <IdBadge onSelect={onSelect} onHover={onHover} />
     </group>
   );

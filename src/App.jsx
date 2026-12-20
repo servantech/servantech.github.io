@@ -6,6 +6,7 @@ import HoverTag from './components/HoverTag.jsx';
 import Panel from './components/Panel.jsx';
 import Admin from './components/Admin.jsx';
 import { getEnabledSections, usePortfolioContent } from './contentStore.js';
+import { useShiftMode } from './shiftStore.js';
 
 // Three.js ayrı parçada yüklenir: boot ekranı anında açılır, sahne arkada hazırlanır.
 const Scene = lazy(() => import('./components/Scene.jsx'));
@@ -28,6 +29,7 @@ export default function App() {
   }
   const content = usePortfolioContent();
   const sections = content ? getEnabledSections(content) : [];
+  const [shiftMode, setShiftMode] = useShiftMode();
   const [revealed, setRevealed] = useState(false);
   const [bootGone, setBootGone] = useState(false);
   const [view, setView] = useState(ROOM);
@@ -65,7 +67,7 @@ export default function App() {
     <div className="relative h-full w-full overflow-hidden bg-soc-bg">
       {webgl ? (
         <Suspense fallback={null}>
-          <Scene section={section} sections={sections} active={revealed} incident={incident} mode={mode} onSelect={pick} onHover={setHover} onBack={back} />
+          <Scene section={section} sections={sections} shiftMode={shiftMode} onShiftToggle={() => setShiftMode(shiftMode === 'night' ? 'day' : 'night')} active={revealed} incident={incident} mode={mode} onSelect={pick} onHover={setHover} onBack={back} />
         </Suspense>
       ) : (
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,#10233f_0%,#070b14_65%)]" />

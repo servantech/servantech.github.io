@@ -1,5 +1,5 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { drawEdr, drawMitre, drawSplunk } from './screens.js';
 import Ambience from './Ambience.jsx';
@@ -35,7 +35,7 @@ function drawPreview(ctx, w, h, p, caret) {
 }
 
 /* ---------- Monitör ---------- */
-function Monitor({ position, rotation = [0, 0, 0], draw, drawAlt, section, onSelect, onHover, preview, focus = false, dim = false, incident = false, active = true, delay = 0 }) {
+function Monitor({ position, rotation = [0, 0, 0], draw, drawAlt, section, onSelect, onHover, preview, focus = false, dim = false, incident = false, shiftMode = 'night', active = true, delay = 0 }) {
   const mat = useRef();
   const dimRef = useRef(false);
   dimRef.current = dim;
@@ -106,7 +106,8 @@ function Monitor({ position, rotation = [0, 0, 0], draw, drawAlt, section, onSel
     }
     const m = mat.current;
     if (m) {
-      bright.current = THREE.MathUtils.damp(bright.current, hover.current ? 1.2 : dimRef.current ? 0.4 : 1, 10, dt);
+      const shiftBrightness = shiftMode === 'day' ? 0.72 : 1;
+      bright.current = THREE.MathUtils.damp(bright.current, hover.current ? 1.2 : dimRef.current ? 0.4 : shiftBrightness, 10, dt);
       // Ekran açılışı: gecikmeden sonra 0.7 sn'de yumuşakça yanar
       const on = THREE.MathUtils.smoothstep((since.current - delay) / 0.7, 0, 1);
       m.color.setScalar(bright.current * on);
@@ -331,7 +332,13 @@ function ServerRack({ onSelect, onHover, active = true, contactSection = null })
 }
 
 /* ---------- Arka duvar ve zemin ---------- */
-function Backdrop() {
+function Backdrop({ shiftMode = 'night' }) {
+  const floor = useRef();
+  const wall = useRef();
+  useFrame((_, dt) => {
+    if (floor.current) floor.current.material.color.lerp(new THREE.Color(shiftMode === 'day' ? '#8ba1bb' : '#0f1829'), 1 - Math.exp(-dt * 2.5));
+    if (wall.current) wall.current.material.color.lerp(new THREE.Color(shiftMode === 'day' ? '#b5c4d6' : '#17233d'), 1 - Math.exp(-dt * 2.5));
+  });
   const glow = useMemo(() => {
     const c = document.createElement('canvas');
     c.width = c.height = 256;
@@ -349,7 +356,7 @@ function Backdrop() {
 
   return (
     <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]}>
+      <mesh ref={floor} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[30, 30]} />
         <meshStandardMaterial color="#0f1829" roughness={0.9} />
       </mesh>
@@ -357,7 +364,7 @@ function Backdrop() {
         <planeGeometry args={[7.5, 4.2]} />
         <meshStandardMaterial color="#152036" roughness={1} />
       </mesh>
-      <mesh position={[0, 2.8, -2.4]}>
+      <mesh ref={wall} position={[0, 2.8, -2.4]}>
         <planeGeometry args={[30, 7]} />
         <meshStandardMaterial color="#17233d" roughness={0.95} />
       </mesh>
@@ -389,13 +396,14 @@ export const MONITORS = {
 };
 
 /* ---------- Işık: Incident Mode'da hafif kırmızı alarm ---------- */
-function LightRig({ incident }) {
+function LightRig({ incident, shiftMode = 'night' }) {
   const blue = useRef();
   const red = useRef();
   useFrame((state, dt) => {
     const t = state.clock.elapsedTime;
     const d = Math.min(dt, 0.05);
-    blue.current.intensity = THREE.MathUtils.damp(blue.current.intensity, incident ? 11 : 20, 3, d);
+    const day = shiftMode === 'day';
+    blue.current.intensity = THREE.MathUtils.damp(blue.current.intensity, incident ? (day ? 14 : 11) : (day ? 34 : 20), 3, d);
     red.current.intensity = THREE.MathUtils.damp(red.current.intensity, incident ? 9 + 2.5 * Math.sin(t * 2.4) : 0, 3, d);
   });
   return (
@@ -406,7 +414,23 @@ function LightRig({ incident }) {
   );
 }
 
-function SocRoom({ onSelect, onHover, focus, active = true, incident = false }) {
+function ShiftEnvironment({ shiftMode = 'night' }) {
+  const { scene } = useThree();
+  const background = useRef(new THREE.Color(shiftMode === 'day' ? '#9eb1c8' : '#070b14'));
+  const fogColor = useRef(new THREE.Color(shiftMode === 'day' ? '#9eb1c8' : '#070b14'));
+
+  useFrame((_, dt) => {
+    const target = new THREE.Color(shiftMode === 'day' ? '#9eb1c8' : '#070b14');
+    background.current.lerp(target, 1 - Math.exp(-dt * 2.5));
+    fogColor.current.lerp(target, 1 - Math.exp(-dt * 2.5));
+    scene.background = background.current;
+    if (scene.fog) scene.fog.color.copy(fogColor.current);
+  });
+
+  return null;
+}
+
+function SocRoom({ onSelect, onHover, focus, active = true, incident = false, shiftMode = 'night', onShiftToggle }) {
   const content = usePortfolioContent();
   if (!content) return null;
   const sections = getEnabledSections(content);
@@ -429,20 +453,20 @@ function SocRoom({ onSelect, onHover, focus, active = true, incident = false }) 
   } : null;
   return (
     <group>
-      <color attach="background" args={['#070b14']} />
-      <fog attach="fog" args={['#070b14', 14, 34]} />
+      <ShiftEnvironment shiftMode={shiftMode} />
+      <fog attach="fog" args={[shiftMode === 'day' ? '#9eb1c8' : '#070b14', 14, 34]} />
 
-      <hemisphereLight args={['#a9ccff', '#0a1020', 1.7]} />
-      <directionalLight position={[2, 5, 4]} intensity={1.3} color="#d6e6ff" />
-      <LightRig incident={incident} />
-      <pointLight position={[0, 1.6, 1.6]} intensity={9} color="#5aaeff" distance={6} decay={2} />
+      <hemisphereLight args={[shiftMode === 'day' ? '#fff1ca' : '#a9ccff', shiftMode === 'day' ? '#6f7f91' : '#0a1020', shiftMode === 'day' ? 2.8 : 1.7]} />
+      <directionalLight position={[2, 5, 4]} intensity={shiftMode === 'day' ? 2.2 : 1.3} color={shiftMode === 'day' ? '#fff3d6' : '#d6e6ff'} />
+      <LightRig incident={incident} shiftMode={shiftMode} />
+      <pointLight position={[0, 1.6, 1.6]} intensity={shiftMode === 'day' ? 6 : 9} color={shiftMode === 'day' ? '#ffd98a' : '#5aaeff'} distance={6} decay={2} />
 
-      <Backdrop />
-      <Ambience onSelect={onSelect} onHover={onHover} />
+      <Backdrop shiftMode={shiftMode} />
+      <Ambience onSelect={onSelect} onHover={onHover} shiftMode={shiftMode} onShiftToggle={onShiftToggle} />
       <Desk />
-      {monitorSections.left && <Monitor {...MONITORS.projects} preview={previewFor(monitorSections.left)} focus={!!focus} draw={drawSplunk} drawAlt={drawIncidentAlerts} incident={incident} active={active} delay={1.3} section={monitorSections.left.id} onSelect={onSelect} onHover={onHover} dim={!!focus && focus !== 'projects'} />}
-      {monitorSections.center && <Monitor {...MONITORS.skills} preview={previewFor(monitorSections.center)} focus={!!focus} draw={drawMitre} drawAlt={drawIncidentTimeline} incident={incident} active={active} delay={1.9} section={monitorSections.center.id} onSelect={onSelect} onHover={onHover} dim={!!focus && focus !== 'skills'} />}
-      {monitorSections.right && <Monitor {...MONITORS.about} preview={previewFor(monitorSections.right)} focus={!!focus} draw={drawEdr} drawAlt={drawIncidentHost} incident={incident} active={active} delay={2.5} section={monitorSections.right.id} onSelect={onSelect} onHover={onHover} dim={!!focus && focus !== 'about'} />}
+      {monitorSections.left && <Monitor {...MONITORS.projects} preview={previewFor(monitorSections.left)} focus={!!focus} draw={drawSplunk} drawAlt={drawIncidentAlerts} incident={incident} shiftMode={shiftMode} active={active} delay={1.3} section={monitorSections.left.id} onSelect={onSelect} onHover={onHover} dim={!!focus && focus !== 'projects'} />}
+      {monitorSections.center && <Monitor {...MONITORS.skills} preview={previewFor(monitorSections.center)} focus={!!focus} draw={drawMitre} drawAlt={drawIncidentTimeline} incident={incident} shiftMode={shiftMode} active={active} delay={1.9} section={monitorSections.center.id} onSelect={onSelect} onHover={onHover} dim={!!focus && focus !== 'skills'} />}
+      {monitorSections.right && <Monitor {...MONITORS.about} preview={previewFor(monitorSections.right)} focus={!!focus} draw={drawEdr} drawAlt={drawIncidentHost} incident={incident} shiftMode={shiftMode} active={active} delay={2.5} section={monitorSections.right.id} onSelect={onSelect} onHover={onHover} dim={!!focus && focus !== 'about'} />}
       <Keyboard />
       <Mouse />
       <ServerRack onSelect={onSelect} onHover={onHover} active={active} contactSection={sections.find((section) => section.id === 'contact')?.id || null} />
