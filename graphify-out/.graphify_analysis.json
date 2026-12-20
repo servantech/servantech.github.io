@@ -1,0 +1,345 @@
+{
+  "communities": {
+    "0": [
+      "package_dependencies_react_three_fiber",
+      "package_dependencies_three",
+      "ref_react_three_fiber",
+      "ref_three",
+      "src_components_scene",
+      "src_components_scene_rig",
+      "src_components_scene_scene",
+      "src_components_scene_screentracker",
+      "src_components_scene_target",
+      "src_components_scene_terminal_monitor",
+      "src_components_scene_views",
+      "src_components_three_socroom",
+      "src_components_three_socroom_backdrop",
+      "src_components_three_socroom_desk",
+      "src_components_three_socroom_drawpreview",
+      "src_components_three_socroom_keyboard",
+      "src_components_three_socroom_lightrig",
+      "src_components_three_socroom_monitor",
+      "src_components_three_socroom_monitors",
+      "src_components_three_socroom_mouse",
+      "src_components_three_socroom_previews",
+      "src_components_three_socroom_serverrack",
+      "src_components_three_socroom_sh",
+      "src_components_three_socroom_socroom",
+      "src_components_three_socroom_sw",
+      "src_components_three_socroom_usesince"
+    ],
+    "1": [
+      "package",
+      "package_dependencies",
+      "package_dependencies_gsap",
+      "package_dependencies_react",
+      "package_dependencies_react_dom",
+      "package_devdependencies",
+      "package_devdependencies_tailwindcss",
+      "package_devdependencies_tailwindcss_vite",
+      "package_devdependencies_vite",
+      "package_devdependencies_vitejs_plugin_react",
+      "package_name",
+      "package_private",
+      "package_scripts",
+      "package_scripts_build",
+      "package_scripts_dev",
+      "package_scripts_preview",
+      "package_type",
+      "package_version",
+      "ref_react_dom",
+      "ref_tailwindcss",
+      "ref_tailwindcss_vite",
+      "ref_vite",
+      "ref_vitejs_plugin_react",
+      "vite_config"
+    ],
+    "2": [
+      "src_components_three_incidentscreens",
+      "src_components_three_incidentscreens_alertframe",
+      "src_components_three_incidentscreens_drawincidentalerts",
+      "src_components_three_incidentscreens_drawincidenthost",
+      "src_components_three_incidentscreens_drawincidenttimeline",
+      "src_components_three_incidentscreens_row",
+      "src_components_three_screens",
+      "src_components_three_screens_c",
+      "src_components_three_screens_card",
+      "src_components_three_screens_chip",
+      "src_components_three_screens_drawedr",
+      "src_components_three_screens_drawmitre",
+      "src_components_three_screens_drawsplunk",
+      "src_components_three_screens_feed",
+      "src_components_three_screens_fit",
+      "src_components_three_screens_frame",
+      "src_components_three_screens_hhmmss",
+      "src_components_three_screens_lvlcolor",
+      "src_components_three_screens_mono",
+      "src_components_three_screens_pad",
+      "src_components_three_screens_rr",
+      "src_components_three_screens_sans",
+      "src_components_three_screens_tactics",
+      "src_components_three_screens_text"
+    ],
+    "3": [
+      "github_workflows_deploy_build_runs_on",
+      "github_workflows_deploy_build_steps",
+      "github_workflows_deploy_deploy_environment",
+      "github_workflows_deploy_deploy_needs",
+      "github_workflows_deploy_deploy_runs_on",
+      "github_workflows_deploy_deploy_steps",
+      "github_workflows_deploy_environment_name",
+      "github_workflows_deploy_environment_url",
+      "github_workflows_deploy_jobs",
+      "github_workflows_deploy_jobs_build",
+      "github_workflows_deploy_jobs_deploy",
+      "github_workflows_deploy_steps_id",
+      "github_workflows_deploy_steps_run",
+      "github_workflows_deploy_steps_uses",
+      "github_workflows_deploy_steps_with",
+      "github_workflows_deploy_with_cache",
+      "github_workflows_deploy_with_node_version",
+      "github_workflows_deploy_with_path"
+    ],
+    "4": [
+      "github_workflows_deploy",
+      "github_workflows_deploy_concurrency",
+      "github_workflows_deploy_concurrency_cancel_in_progress",
+      "github_workflows_deploy_concurrency_group",
+      "github_workflows_deploy_name",
+      "github_workflows_deploy_on",
+      "github_workflows_deploy_on_push",
+      "github_workflows_deploy_on_workflow_dispatch",
+      "github_workflows_deploy_permissions",
+      "github_workflows_deploy_permissions_contents",
+      "github_workflows_deploy_permissions_id_token",
+      "github_workflows_deploy_permissions_pages",
+      "github_workflows_deploy_push_branches"
+    ],
+    "5": [
+      "ref:stylesheet:src/index.css",
+      "ref_react",
+      "src_app",
+      "src_app_app",
+      "src_app_haswebgl",
+      "src_app_room",
+      "src_app_scene",
+      "src_components_bootsequence_bootsequence",
+      "src_components_hovertag",
+      "src_components_hovertag_hovertag",
+      "src_components_hovertag_labels",
+      "src_components_hud_hud",
+      "src_main"
+    ],
+    "6": [
+      "src_components_terminal",
+      "src_components_terminal_auto",
+      "src_components_terminal_blank",
+      "src_components_terminal_files",
+      "src_components_terminal_help",
+      "src_components_terminal_l",
+      "src_components_terminal_run",
+      "src_data",
+      "src_data_about",
+      "src_data_articles",
+      "src_data_certifications",
+      "src_data_projects",
+      "src_data_skills"
+    ],
+    "7": [
+      "readme",
+      "readme_github_pages_e_yayınlama",
+      "readme_i_çeriği_düzenleme",
+      "readme_kullanım",
+      "readme_performans",
+      "readme_yapı",
+      "readme_çalıştırma",
+      "readme_şervan_alkan_soc_analyst_portfolio"
+    ],
+    "8": [
+      "src_components_three_ambience",
+      "src_components_three_ambience_ambience",
+      "src_components_three_ambience_ceilingleds",
+      "src_components_three_ambience_dust",
+      "src_components_three_ambience_grids",
+      "src_components_three_ambience_idbadge",
+      "src_components_three_ambience_lightcone",
+      "src_components_three_ambience_no_hit"
+    ],
+    "9": [
+      "ref_gsap",
+      "src_components_bootsequence",
+      "src_components_bootsequence_lines",
+      "src_components_hud",
+      "src_components_hud_nav",
+      "src_data_profile"
+    ],
+    "10": [
+      "src_components_panel",
+      "src_components_panel_panel",
+      "src_components_terminal_line",
+      "src_components_terminal_prompt",
+      "src_components_terminal_terminal"
+    ],
+    "11": [
+      "src_components_incidentmode",
+      "src_components_incidentmode_field",
+      "src_components_incidentmode_incidentmode",
+      "src_data_incident"
+    ]
+  },
+  "cohesion": {
+    "0": 0.13538461538461538,
+    "1": 0.10869565217391304,
+    "2": 0.2826086956521739,
+    "3": 0.11764705882352941,
+    "4": 0.15384615384615385,
+    "5": 0.2692307692307692,
+    "6": 0.21794871794871795,
+    "7": 0.25,
+    "8": 0.42857142857142855,
+    "9": 0.3333333333333333,
+    "10": 0.5,
+    "11": 0.6666666666666666
+  },
+  "gods": [
+    {
+      "id": "ref_react",
+      "label": "react",
+      "degree": 13
+    },
+    {
+      "id": "src_components_three_screens_text",
+      "label": "text()",
+      "degree": 11
+    },
+    {
+      "id": "src_components_three_screens_frame",
+      "label": "frame()",
+      "degree": 11
+    },
+    {
+      "id": "src_components_three_socroom_socroom",
+      "label": "SocRoom()",
+      "degree": 10
+    },
+    {
+      "id": "src_components_three_incidentscreens_drawincidentalerts",
+      "label": "drawIncidentAlerts()",
+      "degree": 10
+    },
+    {
+      "id": "src_components_three_screens_rr",
+      "label": "rr()",
+      "degree": 10
+    },
+    {
+      "id": "src_components_three_screens_drawedr",
+      "label": "drawEdr()",
+      "degree": 10
+    },
+    {
+      "id": "src_app_app",
+      "label": "App()",
+      "degree": 9
+    },
+    {
+      "id": "src_components_three_incidentscreens_drawincidenthost",
+      "label": "drawIncidentHost()",
+      "degree": 9
+    },
+    {
+      "id": "src_components_three_screens_card",
+      "label": "card()",
+      "degree": 9
+    }
+  ],
+  "surprises": [
+    {
+      "source": "App()",
+      "target": "IncidentMode()",
+      "source_files": [
+        "src/App.jsx",
+        "src/components/IncidentMode.jsx"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "bridges separate communities"
+    },
+    {
+      "source": "App()",
+      "target": "Panel()",
+      "source_files": [
+        "src/App.jsx",
+        "src/components/Panel.jsx"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "bridges separate communities"
+    },
+    {
+      "source": "SocRoom()",
+      "target": "Ambience()",
+      "source_files": [
+        "src/components/three/SocRoom.jsx",
+        "src/components/three/Ambience.jsx"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "bridges separate communities"
+    },
+    {
+      "source": "App()",
+      "target": "BootSequence()",
+      "source_files": [
+        "src/App.jsx",
+        "src/components/BootSequence.jsx"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "cross-file semantic connection"
+    },
+    {
+      "source": "App()",
+      "target": "HoverTag()",
+      "source_files": [
+        "src/App.jsx",
+        "src/components/HoverTag.jsx"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "cross-file semantic connection"
+    }
+  ],
+  "questions": [
+    {
+      "type": "bridge_node",
+      "question": "Why does `react` connect `Community 5` to `Community 0`, `Community 1`, `Community 6`, `Community 8`, `Community 9`, `Community 10`, `Community 11`?",
+      "why": "High betweenness centrality (0.184) - this node is a cross-community bridge."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `Community 0` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.13538461538461538 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `gsap` connect `Community 9` to `Community 0`, `Community 1`, `Community 6`, `Community 10`, `Community 11`?",
+      "why": "High betweenness centrality (0.047) - this node is a cross-community bridge."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `Community 1` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.10869565217391304 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `@react-three/fiber` connect `Community 0` to `Community 8`, `Community 1`?",
+      "why": "High betweenness centrality (0.038) - this node is a cross-community bridge."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `Community 3` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.11764705882352941 - nodes in this community are weakly interconnected."
+    }
+  ]
+}

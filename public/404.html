@@ -1,0 +1,6 @@
+<!doctype html>
+<meta charset="utf-8">
+<script>
+  sessionStorage.setItem('spa_redirect', location.pathname + location.search + location.hash);
+  location.replace(location.pathname.replace(/\/[^/]*\/?$/, '/'));
+</script>
