@@ -207,10 +207,10 @@ async function terminal(term,section){
     }).join('\n\n');
     if(section.contentType==='groups') return (Array.isArray(c)?c:[]).map(i=>((i.title||i.group||'').toUpperCase())+'\n  '+(i.items||[]).join(' · ')).join('\n\n');
     if(section.contentType==='links') return (Array.isArray(c)?c:[]).map(i=>{
-      const label='→ '+(i.title||'')+(i.tag?'  ['+i.tag+']':'');
-      if(i.url) links.push({label,url:i.url});
-      return label;
-    }).join('\n');
+      const label=i.title||'';
+      if(i.url) links.push({label,url:i.url,detail:i.tag||''});
+      return label+'\n'+(i.tag||'');
+    }).join('\n\n');
     if(section.contentType==='contact') return (c?.text||'')+'\n\n'+(c?.links||[]).map(i=>{
       const label='→ '+(i.title||'Link');
       if(i.url) links.push({label,url:i.url});
@@ -244,10 +244,13 @@ async function terminal(term,section){
         const a=document.createElement('a');
         a.href=link.url;a.target='_blank';a.rel='noopener noreferrer';
         a.style.color='var(--accent)';
-        a.style.textDecoration='underline';
+        a.style.textDecoration='none';
         a.textContent=line;
         row.append(a);
-      }else row.textContent=line||'\u00a0';
+      }else{
+        row.style.color='var(--tx)';
+        row.textContent=line||'\u00a0';
+      }
       out.append(row);
       await wait(calm?0:35);
     }
@@ -277,11 +280,33 @@ async function buildMobileSections(){
     wrapper.innerHTML='<p class="lbl">// '+section.title.toLowerCase()+'</p><div class="box term"><div class="bar"><i></i><i></i><i></i><span>servan@soc: ~</span></div><div class="section-out"></div></div>';
     container.append(wrapper);
   });
+  let mobileActive=false;
+  const startVisibleTerminal=async()=>{
+    if(mobileActive) return;
+    const terms=[...container.querySelectorAll('.section-term')];
+    let candidate=null;
+    let distance=Infinity;
+    terms.forEach(term=>{
+      if(term.dataset.started==='1') return;
+      const rect=term.getBoundingClientRect();
+      if(rect.bottom>0&&rect.top<innerHeight){
+        const center=rect.top+rect.height/2;
+        const current=Math.abs(center-innerHeight/2);
+        if(current<distance){distance=current;candidate=term}
+      }
+    });
+    if(!candidate) return;
+    const section=enabled.find(s=>(s.mobile?.terminal||s.id)===candidate.id);
+    if(!section) return;
+    mobileActive=true;
+    await terminal(candidate,section);
+    mobileActive=false;
+    startVisibleTerminal();
+  };
   const observer=new IntersectionObserver(entries=>{
     entries.forEach(entry=>{
       if(entry.isIntersecting){
-        const section=enabled.find(s=>(s.mobile?.terminal||s.id)===entry.target.id);
-        if(section) terminal(entry.target,section);
+        startVisibleTerminal();
       }
     });
   },{threshold:.18,rootMargin:'0px 0px -8% 0px'});
