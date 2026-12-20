@@ -96,13 +96,12 @@ blockquote cite{display:block;font:12px var(--mono);font-style:normal;margin-top
 <style>
 .term .bar{display:flex;gap:7px;align-items:center;padding:11px 16px;border-bottom:1px solid var(--line);font:12px var(--mono);color:var(--mut)}
 .bar i{width:10px;height:10px;border-radius:50%;background:var(--accent2)}.bar i:first-child{background:var(--accent)}
-#out{padding:20px;font:14px/1.75 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;min-height:520px}
-#out .p{color:var(--accent)}
+.section-out{padding:20px;font:14px/1.75 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;min-height:520px}
+.section-out .p{color:var(--accent)}
+.section-term{margin-top:56px}.section-term:first-child{margin-top:0}
+.section-term.is-past{opacity:.72}
 </style>
-<section>
-<p class="lbl">// terminal</p>
-<div class="box term"><div class="bar"><i></i><i></i><i></i><span>servan@soc: ~</span></div><div id="out"></div></div>
-</section>
+<section id="mobile-sections" aria-label="Portfolio sections"></section>
 
 <style>
 .contact{padding:22px;font:14px/2.2 var(--mono)}
@@ -191,15 +190,13 @@ const contentReady=fetch('./content/portfolio.json',{cache:'no-store'}).then(r=>
   el.textContent=txt;
 })();
 
-// terminal
-async function terminal(){
+// terminal sections
+async function terminal(term,section){
   await contentReady;
-  const out=$('#out'); if(out) out.textContent='';
-  const sections=C.sections&&C.sections.length?C.sections:[];
-  const enabled=sections.filter(s=>s.enabled!==false);
-  const hash=(location.hash||'').replace(/^#/,'');
-  const section=enabled.find(s=>s.mobile?.terminal===hash||s.id===hash)||enabled[0];
-  if(!section) return;
+  const out=term.querySelector('.section-out');
+  if(!out||term.dataset.started==='1') return;
+  term.dataset.started='1';
+  out.textContent='';
   const render=()=>{
     const c=section.content;
     if(section.contentType==='cards') return (Array.isArray(c)?c:[]).map(i=>'## '+(i.title||'')+'\n'+(i.text||'')+'\n'+(i.tags||[]).map(t=>'['+t+']').join(' ')+((i.url)?'\n→ '+(i.cta||'Open'):'')).join('\n\n');
@@ -218,8 +215,39 @@ async function terminal(){
   }
   span('p','servan@soc:~$ '); span('cur','');
 }
-addEventListener('hashchange',()=>terminal());
-new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();terminal()}},{threshold:.05}).observe($('.term'));
+async function buildMobileSections(){
+  await contentReady;
+  const container=$('#mobile-sections');
+  if(!container||!C.sections) return;
+  const enabled=C.sections.filter(s=>s.enabled!==false);
+  container.innerHTML='';
+  enabled.forEach(section=>{
+    const wrapper=document.createElement('div');
+    wrapper.className='section-term';
+    wrapper.id=section.mobile?.terminal||section.id;
+    wrapper.innerHTML='<p class="lbl">// '+section.title.toLowerCase()+'</p><div class="box term"><div class="bar"><i></i><i></i><i></i><span>servan@soc: ~</span></div><div class="section-out"></div></div>';
+    container.append(wrapper);
+  });
+  const observer=new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        const section=enabled.find(s=>(s.mobile?.terminal||s.id)===entry.target.id);
+        if(section) terminal(entry.target,section);
+      }
+    });
+  },{threshold:.18,rootMargin:'0px 0px -8% 0px'});
+  container.querySelectorAll('.section-term').forEach(term=>observer.observe(term));
+  const hash=(location.hash||'').replace(/^#/,'');
+  if(hash){
+    const target=document.getElementById(hash);
+    if(target) setTimeout(()=>target.scrollIntoView({block:'start',behavior:'smooth'}),400);
+  }
+}
+addEventListener('hashchange',()=>{
+  const target=document.getElementById((location.hash||'').replace(/^#/,''));
+  if(target) target.scrollIntoView({block:'start',behavior:'smooth'});
+});
+buildMobileSections();
 
 // closing sequence: lines are typed once the footer is visible
 (()=>{
