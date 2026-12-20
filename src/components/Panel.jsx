@@ -13,17 +13,17 @@ export default function Panel({ section, docked = true, late = false, onClose })
     if (!section || !ref.current) return undefined;
     const ctx = gsap.context(() => {
       gsap.fromTo(ref.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4, delay, ease: 'power2.out' });
-      gsap.fromTo('[data-card]', { scale: 0.96 }, { scale: 1, duration: 0.5, delay, ease: 'power3.out' });
+      if (!docked) gsap.fromTo('[data-card]', { scale: 0.96 }, { scale: 1, duration: 0.5, delay, ease: 'power3.out' });
     }, ref);
     return () => ctx.revert();
-  }, [section, delay]);
+  }, [section, delay, docked]);
 
   if (!section) return null;
 
   return (
     <div ref={ref} onClick={docked ? undefined : onClose} className={`invisible absolute inset-0 z-20 ${docked ? 'pointer-events-none' : 'flex items-center justify-center bg-soc-bg/75 p-6 backdrop-blur-md'}`}>
       {docked ? (
-        // Dış sarmalayıcı: ScreenTracker konum + perspektif dönüşümünü buraya yazar. Giriş animasyonu (scale) iç kartta kalır.
+        // Dış sarmalayıcı: ScreenTracker konum + perspektif dönüşümünü buraya yazar.
         <div id="screen-term" className="pointer-events-auto absolute left-0 top-0" style={{ transformOrigin: '0 0' }}>
           <aside
             data-card
