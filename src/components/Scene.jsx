@@ -92,9 +92,12 @@ function Rig({ section, active }) {
   return null;
 }
 
-export default function Scene({ section, mode, active, incident, onSelect, onHover, onBack }) {
+export default function Scene({ section, sections = [], mode, active, incident, onSelect, onHover, onBack }) {
   const full = mode === 'full';
-  const cameraKey = full ? TERMINAL_MONITOR[section] : section;
+  const monitorForSection = sections.find((item) => item.id === section)?.desktop?.monitor;
+  const monitorMap = { left: 'projects', center: 'skills', right: 'about' };
+  const monitorKey = monitorForSection ? monitorMap[monitorForSection] : TERMINAL_MONITOR[section];
+  const cameraKey = full ? (monitorKey || section) : (monitorKey || section);
   return (
     <Canvas
       className="!absolute inset-0"
@@ -107,7 +110,7 @@ export default function Scene({ section, mode, active, incident, onSelect, onHov
       }}
     >
       <Rig section={cameraKey} active={active} />
-      <ScreenTracker monitor={full ? TERMINAL_MONITOR[section] : null} />
+      <ScreenTracker monitor={full ? (monitorForSection ? monitorMap[monitorForSection] : TERMINAL_MONITOR[section]) : null} />
       {/* Monitör/rack dışında bir nesneye tıklamak bir kademe geri döner (monitörler olayı durdurur). */}
       <group onClick={onBack}>
         <SocRoom onSelect={onSelect} onHover={onHover} focus={cameraKey} active={active} incident={incident} />

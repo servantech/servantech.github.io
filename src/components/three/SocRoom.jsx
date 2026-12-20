@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { drawEdr, drawMitre, drawSplunk } from './screens.js';
 import Ambience from './Ambience.jsx';
 import { drawIncidentAlerts, drawIncidentHost, drawIncidentTimeline } from './incidentScreens.js';
-import { usePortfolioContent } from '../../contentStore.js';
+import { getEnabledSections, usePortfolioContent } from '../../contentStore.js';
 
 export const SW = 1.44;
 export const SH = 0.81;
@@ -238,7 +238,7 @@ function Desk() {
 const UNITS = 9;
 const LEDS_PER_UNIT = 6;
 
-function ServerRack({ onSelect, onHover, active = true }) {
+function ServerRack({ onSelect, onHover, active = true, contactSection = null }) {
   const leds = useRef();
   const glow = useRef();
   const hovered = useRef(false);
@@ -308,10 +308,12 @@ function ServerRack({ onSelect, onHover, active = true }) {
         position={[0, 1.15, 0.5]}
         visible={false}
         onClick={(e) => {
+          if (!contactSection) return;
           e.stopPropagation();
-          onSelect('contact');
+          onSelect(contactSection);
         }}
         onPointerOver={() => {
+          if (!contactSection) return;
           document.body.style.cursor = 'pointer';
           hovered.current = true;
           onHover?.('contact');
@@ -407,11 +409,24 @@ function LightRig({ incident }) {
 function SocRoom({ onSelect, onHover, focus, active = true, incident = false }) {
   const content = usePortfolioContent();
   if (!content) return null;
-  const previews = {
-    projects: { title: 'PROJECTS', sub: content.projects.slice(0, 3).flatMap((project) => project.tags || []).slice(0, 4).join(' | ') },
-    skills: { title: 'SKILLS', sub: content.skills.slice(0, 4).map((skill) => skill.group).join(' | ') },
-    about: { title: 'WHOAMI', sub: content.profile.role },
+  const sections = getEnabledSections(content);
+  const monitorSections = {
+    left: sections.find((section) => section.desktop?.monitor === 'left'),
+    center: sections.find((section) => section.desktop?.monitor === 'center'),
+    right: sections.find((section) => section.desktop?.monitor === 'right'),
   };
+  const previewFor = (section) => section ? {
+    title: section.title.toUpperCase(),
+    sub: section.contentType === 'cards'
+      ? (section.content || []).slice(0, 3).flatMap((item) => item.tags || []).slice(0, 4).join(' | ')
+      : section.contentType === 'groups'
+        ? (section.content || []).slice(0, 4).map((item) => item.title || item.group).join(' | ')
+        : section.contentType === 'contact'
+          ? section.content?.text || ''
+          : section.contentType === 'links'
+            ? (section.content || []).slice(0, 3).map((item) => item.tag).filter(Boolean).join(' | ')
+            : section.content?.join?.(' | ') || section.content?.text || content.profile.role,
+  } : null;
   return (
     <group>
       <color attach="background" args={['#070b14']} />
@@ -425,12 +440,12 @@ function SocRoom({ onSelect, onHover, focus, active = true, incident = false }) 
       <Backdrop />
       <Ambience onSelect={onSelect} onHover={onHover} />
       <Desk />
-      <Monitor {...MONITORS.projects} preview={previews.projects} focus={!!focus} draw={drawSplunk} drawAlt={drawIncidentAlerts} incident={incident} active={active} delay={1.3} section="projects" onSelect={onSelect} onHover={onHover} dim={!!focus && focus !== 'projects'} />
-      <Monitor {...MONITORS.skills} preview={previews.skills} focus={!!focus} draw={drawMitre} drawAlt={drawIncidentTimeline} incident={incident} active={active} delay={1.9} section="skills" onSelect={onSelect} onHover={onHover} dim={!!focus && focus !== 'skills'} />
-      <Monitor {...MONITORS.about} preview={previews.about} focus={!!focus} draw={drawEdr} drawAlt={drawIncidentHost} incident={incident} active={active} delay={2.5} section="about" onSelect={onSelect} onHover={onHover} dim={!!focus && focus !== 'about'} />
+      {monitorSections.left && <Monitor {...MONITORS.projects} preview={previewFor(monitorSections.left)} focus={!!focus} draw={drawSplunk} drawAlt={drawIncidentAlerts} incident={incident} active={active} delay={1.3} section={monitorSections.left.id} onSelect={onSelect} onHover={onHover} dim={!!focus && focus !== 'projects'} />}
+      {monitorSections.center && <Monitor {...MONITORS.skills} preview={previewFor(monitorSections.center)} focus={!!focus} draw={drawMitre} drawAlt={drawIncidentTimeline} incident={incident} active={active} delay={1.9} section={monitorSections.center.id} onSelect={onSelect} onHover={onHover} dim={!!focus && focus !== 'skills'} />}
+      {monitorSections.right && <Monitor {...MONITORS.about} preview={previewFor(monitorSections.right)} focus={!!focus} draw={drawEdr} drawAlt={drawIncidentHost} incident={incident} active={active} delay={2.5} section={monitorSections.right.id} onSelect={onSelect} onHover={onHover} dim={!!focus && focus !== 'about'} />}
       <Keyboard />
       <Mouse />
-      <ServerRack onSelect={onSelect} onHover={onHover} active={active} />
+      <ServerRack onSelect={onSelect} onHover={onHover} active={active} contactSection={sections.find((section) => section.id === 'contact')?.id || null} />
     </group>
   );
 }

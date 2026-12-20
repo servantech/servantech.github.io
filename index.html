@@ -11,7 +11,9 @@
       }
       // Mobil/dokunmatik: 3D sahne yüklenmeden eski portfolyoya yönlen.
       if (!location.pathname.replace(/\/+$/, '').endsWith('/admin') && matchMedia('(max-width: 820px), (hover: none) and (pointer: coarse)').matches) {
-        location.replace('./classic.html');
+        const pathId = location.pathname.split('/').filter(Boolean).pop();
+        const hash = pathId && pathId !== 'index.html' ? `#${pathId}` : location.hash;
+        location.replace(`./classic.html${hash}`);
       }
     </script>
     <meta name="theme-color" content="#070b14" />

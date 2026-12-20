@@ -5,6 +5,7 @@ import IncidentMode from './components/IncidentMode.jsx';
 import HoverTag from './components/HoverTag.jsx';
 import Panel from './components/Panel.jsx';
 import Admin from './components/Admin.jsx';
+import { getEnabledSections, usePortfolioContent } from './contentStore.js';
 
 // Three.js ayrı parçada yüklenir: boot ekranı anında açılır, sahne arkada hazırlanır.
 const Scene = lazy(() => import('./components/Scene.jsx'));
@@ -25,6 +26,8 @@ export default function App() {
   if (typeof window !== 'undefined' && window.location.pathname.replace(/\/+$/, '').endsWith('/admin')) {
     return <Admin />;
   }
+  const content = usePortfolioContent();
+  const sections = content ? getEnabledSections(content) : [];
   const [revealed, setRevealed] = useState(false);
   const [bootGone, setBootGone] = useState(false);
   const [view, setView] = useState(ROOM);
@@ -62,7 +65,7 @@ export default function App() {
     <div className="relative h-full w-full overflow-hidden bg-soc-bg">
       {webgl ? (
         <Suspense fallback={null}>
-          <Scene section={section} active={revealed} incident={incident} mode={mode} onSelect={pick} onHover={setHover} onBack={back} />
+          <Scene section={section} sections={sections} active={revealed} incident={incident} mode={mode} onSelect={pick} onHover={setHover} onBack={back} />
         </Suspense>
       ) : (
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,#10233f_0%,#070b14_65%)]" />

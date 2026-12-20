@@ -1,47 +1,72 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { usePortfolioContent } from '../contentStore.js';
+import { getEnabledSections, usePortfolioContent } from '../contentStore.js';
 
 // Simüle edilmiş Linux terminali: gerçek shell yok, içerik data.js'ten üretilir.
 const USER = 'analyst@servan-01';
 const L = (t, k, href) => ({ t, k, href });
 const BLANK = L('');
 
+function renderSection(section) {
+  const content = section.content;
+  if (section.contentType === 'cards') {
+    return (Array.isArray(content) ? content : []).flatMap((item) => [
+      L(`## ${item.title || ''}`, 'h'),
+      L(item.text || ''),
+      L((item.tags || []).map((tag) => `[${tag}]`).join(' '), 'dim'),
+      ...(item.url ? [L(`→ ${item.cta || 'Open'}`, 'link', item.url)] : []),
+      BLANK,
+    ]);
+  }
+  if (section.contentType === 'groups') {
+    return (Array.isArray(content) ? content : []).flatMap((item) => [
+      L((item.title || item.group || '').toUpperCase(), 'h'),
+      L(`  ${(item.items || []).join(' · ')}`),
+      BLANK,
+    ]);
+  }
+  if (section.contentType === 'links') {
+    return (Array.isArray(content) ? content : []).flatMap((item) => [
+      L(`→ ${item.title || ''}${item.tag ? `  [${item.tag}]` : ''}`, 'link', item.url),
+    ]);
+  }
+  if (section.contentType === 'contact') {
+    return [
+      L(content?.text || ''),
+      BLANK,
+      ...((content?.links || []).map((item) => L(`→ ${item.title || 'Link'}`, 'link', item.url))),
+    ];
+  }
+  if (Array.isArray(content)) {
+    return [...content.map((item) => L(typeof item === 'string' ? item : item.text || item.title || '')), BLANK];
+  }
+  return [L(typeof content === 'string' ? content : JSON.stringify(content, null, 2))];
+}
+
 function createFiles(content) {
-  const { profile, about, projects, skills, articles, contact } = content;
-  return {
-    'about.txt': () => [...about.map((p) => L(p)), BLANK, L(`focus: ${profile.focus.join(' · ')}`, 'dim'), L(`"${profile.quote.text}" — ${profile.quote.by}`, 'dim')],
-    'projects.md': () => projects.flatMap((p) => [L(`## ${p.title}`, 'h'), L(p.text), L((p.tags || []).map((t) => `[${t}]`).join(' '), 'dim'), ...(p.url ? [L(`→ ${p.cta || 'Open'}`, 'link', p.url)] : []), BLANK]),
-    'skills.txt': () => skills.flatMap((s) => [L(s.group.toUpperCase(), 'h'), L(`  ${s.items.join(' · ')}`), BLANK]),
-    'articles.md': () => [
-      L(articles.text),
-      BLANK,
-      ...articles.items.map((a) => L(`→ ${a.title}  [${a.tag}]`, 'link', a.url)),
-      BLANK,
-      L('→ All articles on Medium', 'link', articles.url),
-    ],
-    'contact.txt': () => [
-      L(contact.text),
-      BLANK,
-      L('→ LinkedIn', 'link', profile.links.linkedin),
-      L('→ GitHub', 'link', profile.links.github),
-      L('→ Medium', 'link', profile.links.medium),
-    ],
-  };
+  const files = {};
+  getEnabledSections(content).forEach((section) => {
+    files[section.command.replace(/^cat\s+/, '')] = () => renderSection(section);
+  });
+  return files;
 }
 
 // Monitör bölümü → terminalin kendiliğinden çalıştırdığı komut
-const AUTO = { about: 'cat about.txt', projects: 'cat projects.md', skills: 'cat skills.txt', articles: 'cat articles.md', contact: 'cat contact.txt' };
+function getAutoCommand(content, sectionId) {
+  const section = getEnabledSections(content).find((item) => item.id === sectionId);
+  return section?.command || 'help';
+}
 
-const HELP = [
-  L('Available commands:', 'h'),
-  L('  ls              list files'),
-  L('  cat <file>      print a file (about.txt, projects.md, skills.txt, articles.md, contact.txt)'),
-  L('  whoami          who is at this workstation'),
-  L('  about | projects | skills | articles | contact'),
-  L('  clear           clear the screen'),
-  L('  exit            close the terminal'),
-];
+function getHelp(content) {
+  return [
+    L('Available commands:', 'h'),
+    L('  ls              list files'),
+    ...getEnabledSections(content).map((section) => L(`  ${section.command.padEnd(24)} ${section.title}`)),
+    L('  whoami          who is at this workstation'),
+    L('  clear           clear the screen'),
+    L('  exit            close the terminal'),
+  ];
+}
 
 function run(input, content) {
   const files = createFiles(content);
@@ -52,7 +77,7 @@ function run(input, content) {
     case '':
       return [];
     case 'help':
-      return HELP;
+      return getHelp(content);
     case 'ls':
       return [L(Object.keys(files).join('   '))];
     case 'whoami':
@@ -64,7 +89,10 @@ function run(input, content) {
     case 'exit':
       return cmd;
     default: {
-      const f = !rest.length && (files[`${cmd}.txt`] || files[`${cmd}.md`]);
+      const section = !rest.length && getEnabledSections(content).find((item) => item.id === cmd);
+      const f = section
+        ? files[section.command.replace(/^cat\s+/, '')]
+        : (!rest.length && (files[`${cmd}.txt`] || files[`${cmd}.md`] || files[`${cmd}.json`]));
       return f ? f() : [L(`bash: ${cmd}: command not found. Type 'help'.`, 'dim')];
     }
   }
@@ -108,7 +136,7 @@ export default function Terminal({ section, startDelay = 0, onClose }) {
   // Açılış: komut yazılır, çalışır, içerik satır satır görünür.
   useEffect(() => {
     if (!content) return undefined;
-    const cmd = AUTO[section] || 'help';
+    const cmd = getAutoCommand(content, section);
     const fast = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let i = 0;
     let timer;

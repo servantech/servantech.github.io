@@ -114,14 +114,6 @@ footer{padding:24px 0 56px;font:14px/2 var(--mono);color:var(--mut);min-height:2
 #end div{transition:opacity .8s}#end .old{opacity:.55}#end .in{animation:fin .5s both}@keyframes fin{from{opacity:0}}
 #end .p{color:var(--accent)}#end .ok{color:#3fbf6f}
 </style>
-<section>
-<p class="lbl">// contact</p>
-<div class="box contact"><p><span style="color:var(--accent)">servan@soc:~$</span> contact</p>
-<dl>
-<dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/servanalkan/" target="_blank" rel="noopener">servanalkan</a></dd>
-<dt>Medium</dt><dd><a href="https://servanalkan.medium.com" target="_blank" rel="noopener">servanalkan.medium.com</a></dd>
-</dl></div>
-</section>
 </main>
 <footer><p class="lbl">// logout</p><div class="box term"><div class="bar"><i></i><i></i><i></i><span>servan@soc: ~</span></div><div id="end">
 <div><span class="p">servan@soc:~$</span> exit</div>
@@ -202,14 +194,23 @@ const contentReady=fetch('./content/portfolio.json',{cache:'no-store'}).then(r=>
 // terminal
 async function terminal(){
   await contentReady;
-  const cmds=[
-    ['whoami',C.profile.name+'\n\nRole:\n'+C.profile.role+'\n\nFocus:\n'+C.profile.focus.join('\n')],
-    ['cat about.txt',C.about.join('\n\n')],
-    ['cat projects.md',C.projects.map(p=>'## '+p.title+'\n'+p.text+'\n'+(p.tags||[]).map(t=>'['+t+']').join(' ')).join('\n\n')],
-    ['cat skills.txt',C.skills.map(s=>s.group+'\n'+s.items.join(' · ')).join('\n\n')],
-    ['cat articles.md',(C.articles?.text||'')+'\n\n'+(C.articles?.items||[]).map(a=>'→ '+a.title+' ['+a.tag+']').join('\n')],
-    ['cat contact.txt',(C.contact?.text||'')+'\n\nLinkedIn\n'+C.profile.links.linkedin+'\nGitHub\n'+C.profile.links.github+'\nMedium\n'+C.profile.links.medium]];
-  const out=$('#out'), span=(c,t)=>{const s=document.createElement('span');s.className=c;s.textContent=t;out.append(s);return s};
+  const out=$('#out'); if(out) out.textContent='';
+  const sections=C.sections&&C.sections.length?C.sections:[];
+  const enabled=sections.filter(s=>s.enabled!==false);
+  const hash=(location.hash||'').replace(/^#/,'');
+  const section=enabled.find(s=>s.mobile?.terminal===hash||s.id===hash)||enabled[0];
+  if(!section) return;
+  const render=()=>{
+    const c=section.content;
+    if(section.contentType==='cards') return (Array.isArray(c)?c:[]).map(i=>'## '+(i.title||'')+'\n'+(i.text||'')+'\n'+(i.tags||[]).map(t=>'['+t+']').join(' ')+((i.url)?'\n→ '+(i.cta||'Open'):'')).join('\n\n');
+    if(section.contentType==='groups') return (Array.isArray(c)?c:[]).map(i=>((i.title||i.group||'').toUpperCase())+'\n  '+(i.items||[]).join(' · ')).join('\n\n');
+    if(section.contentType==='links') return (Array.isArray(c)?c:[]).map(i=>'→ '+(i.title||'')+(i.tag?'  ['+i.tag+']':'')).join('\n');
+    if(section.contentType==='contact') return (c?.text||'')+'\n\n'+(c?.links||[]).map(i=>'→ '+(i.title||'Link')).join('\n');
+    if(Array.isArray(c)) return c.map(i=>typeof i==='string'?i:(i.text||i.title||'')).join('\n\n');
+    return typeof c==='string'?c:JSON.stringify(c,null,2);
+  };
+  const cmds=[[section.command,render()]];
+  const span=(c,t)=>{const s=document.createElement('span');s.className=c;s.textContent=t;out.append(s);return s};
   for(const [c,res] of cmds){
     span('p','servan@soc:~$ '); const s=span('',''), cur=span('cur','');
     for(const ch of c){s.textContent+=ch;await wait(60)}
@@ -217,6 +218,7 @@ async function terminal(){
   }
   span('p','servan@soc:~$ '); span('cur','');
 }
+addEventListener('hashchange',()=>terminal());
 new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();terminal()}},{threshold:.05}).observe($('.term'));
 
 // closing sequence: lines are typed once the footer is visible

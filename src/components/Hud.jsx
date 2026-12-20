@@ -1,31 +1,25 @@
 import { useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
-import { usePortfolioContent } from '../contentStore.js';
-
-export const NAV = [
-  // Soldan sağa, açtıkları monitörün sırasıyla: sol, orta, sağ (About/Articles/Contact sağ monitör).
-  { id: 'projects', label: 'Projects' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'about', label: 'About' },
-  { id: 'articles', label: 'Articles' },
-  { id: 'contact', label: 'Contact' },
-];
+import { getEnabledSections, usePortfolioContent } from '../contentStore.js';
 
 export default function Hud({ section, ready, onSelect, quiet = false }) {
   const hero = useRef(null);
   const header = useRef(null);
   const content = usePortfolioContent();
-  if (!content) return null;
-  const PROFILE = content.profile;
 
   useLayoutEffect(() => {
+    if (!content) return undefined;
     if (!ready) return undefined;
     const ctx = gsap.context(() => {
       gsap.fromTo(header.current, { autoAlpha: 0, y: -12 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'power2.out', delay: 2.6 });
       gsap.fromTo('[data-hero]', { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.1, ease: 'power3.out', delay: 3.2 });
     });
     return () => ctx.revert();
-  }, [ready]);
+  }, [ready, content]);
+
+  if (!content) return null;
+  const PROFILE = content.profile;
+  const nav = getEnabledSections(content).map((section) => ({ id: section.id, label: section.title }));
 
   return (
     <>
@@ -35,7 +29,7 @@ export default function Hud({ section, ready, onSelect, quiet = false }) {
           <div className="text-xs text-soc-muted">{PROFILE.role} · Cyber Defense Lab</div>
         </button>
         <nav aria-label="Sections" className="soc-scroll pointer-events-auto -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
-          {NAV.map((n) => (
+          {nav.map((n) => (
             <button
               key={n.id}
               type="button"
