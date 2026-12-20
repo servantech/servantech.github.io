@@ -45,7 +45,8 @@ section{padding:56px 0}
 header{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:22px 0;border-bottom:1px solid var(--line);font:13px var(--mono);color:var(--mut)}
 header b{color:var(--accent)}
 .hero{padding:72px 0 32px}
-h1{font-size:clamp(56px,13vw,150px);line-height:.95;letter-spacing:-.04em}
+h1{font-size:clamp(56px,13vw,150px);line-height:.95;letter-spacing:-.04em;white-space:nowrap}
+@media (max-width:720px){h1{font-size:clamp(38px,11vw,56px)}}
 h1.glitch{animation:gl .28s steps(2) 1}
 @keyframes gl{25%{transform:translateX(-3px);text-shadow:3px 0 var(--accent2)}50%{transform:translateX(3px);text-shadow:-3px 0 var(--accent)}}
 .title{font-size:clamp(24px,4vw,36px);font-weight:700;margin-top:18px}
@@ -156,7 +157,7 @@ const contentReady=fetch('./content/portfolio.json',{cache:'no-store'}).then(r=>
     await type(text,d);
     if(opt.ok){const i=document.createElement('i');i.textContent=' [ OK ]';d.insertBefore(i,cur)}
     await wait(pause)};
-  await line('ssh servan@soc',350,{prompt:'visitor@web:~$ '});
+  await line('ssh servan@soc',350,{prompt:'servan@soc:~$ '});
   await line('Authentication successful.',300);
   await line('Initializing Analyst Workspace...',300);
   for(const t of ['Loading Threat Intelligence','Loading Detection Rules','Loading IOC Database','Loading MITRE ATT&CK Cache','Connecting SIEM','Connecting EDR','Checking Threat Feed']) await line(t+'...',130,{ok:true});

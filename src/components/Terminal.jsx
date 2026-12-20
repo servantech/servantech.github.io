@@ -3,7 +3,7 @@ import gsap from 'gsap';
 import { getEnabledSections, usePortfolioContent } from '../contentStore.js';
 
 // Simüle edilmiş Linux terminali: gerçek shell yok, içerik data.js'ten üretilir.
-const USER = 'analyst@servan-01';
+const USER = 'servan@soc';
 const L = (t, k, href) => ({ t, k, href });
 const BLANK = L('');
 
