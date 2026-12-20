@@ -2,7 +2,6 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 
-const DESK_TOP = 0.98;
 // Dekoratif nesneler tıklamayı yutmasın (monitörlere giden ışınlar bunların içinden geçer).
 const NO_HIT = () => null;
 
@@ -78,69 +77,13 @@ function Dust() {
   );
 }
 
-/* Masadaki kimlik kartı: About'a açılır. */
-function IdBadge({ onSelect, onHover }) {
-  const tex = useMemo(() => {
-    const c = document.createElement('canvas');
-    c.width = 512;
-    c.height = 320;
-    const g = c.getContext('2d');
-    g.fillStyle = '#0d1627';
-    g.fillRect(0, 0, 512, 320);
-    g.fillStyle = '#3b9dff';
-    g.fillRect(0, 0, 512, 44);
-    g.fillStyle = '#071326';
-    g.font = '600 22px ui-sans-serif, system-ui, sans-serif';
-    g.fillText('SERVAN-01 // SECURITY NODE', 22, 30);
-    g.fillStyle = '#dbe6f5';
-    g.font = '700 44px ui-sans-serif, system-ui, sans-serif';
-    g.fillText('Şervan Alkan', 22, 130);
-    g.fillStyle = '#8296b3';
-    g.font = '400 26px ui-sans-serif, system-ui, sans-serif';
-    g.fillText('SOC Analyst', 22, 172);
-    g.strokeStyle = '#1c2a45';
-    g.strokeRect(22, 214, 468, 1);
-    g.fillStyle = '#3b9dff';
-    g.font = '600 22px ui-monospace, Consolas, monospace';
-    g.fillText('ID  SERVAN-01   ACCESS: ANALYST', 22, 262);
-    const t = new THREE.CanvasTexture(c);
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.anisotropy = 4;
-    return t;
-  }, []);
-
-  return (
-    <mesh
-      position={[-1.75, DESK_TOP + 0.004, 0.55]}
-      rotation={[-Math.PI / 2, 0, 0.18]}
-      onClick={(e) => {
-        e.stopPropagation();
-        onSelect('about', true);
-      }}
-      onPointerOver={(e) => {
-        e.stopPropagation();
-        document.body.style.cursor = 'pointer';
-        onHover?.('about');
-      }}
-      onPointerOut={() => {
-        document.body.style.cursor = '';
-        onHover?.(null);
-      }}
-    >
-      <planeGeometry args={[0.38, 0.238]} />
-      <meshBasicMaterial map={tex} toneMapped={false} />
-    </mesh>
-  );
-}
-
-export default function Ambience({ onSelect, onHover }) {
+export default function Ambience() {
   return (
     <group>
       <Grids />
       <CeilingLeds />
       <LightCone />
       <Dust />
-      <IdBadge onSelect={onSelect} onHover={onHover} />
     </group>
   );
 }

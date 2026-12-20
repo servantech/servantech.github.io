@@ -419,7 +419,7 @@ function SocRoom({ onSelect, onHover, focus, active = true, incident = false }) 
       <pointLight position={[0, 1.6, 1.6]} intensity={9} color="#5aaeff" distance={6} decay={2} />
 
       <Backdrop />
-      <Ambience onSelect={onSelect} onHover={onHover} />
+      <Ambience />
       <Desk />
       {monitorSections.left && <Monitor {...MONITORS.projects} preview={monitorSections.left.title.toUpperCase()} focus={!!focus} draw={drawSplunk} drawAlt={drawIncidentAlerts} incident={incident} active={active} delay={1.3} section={monitorSections.left.id} onSelect={onSelect} onHover={onHover} dim={!!focus && focus !== 'projects'} />}
       {monitorSections.center && <Monitor {...MONITORS.skills} preview={monitorSections.center.title.toUpperCase()} focus={!!focus} draw={drawMitre} drawAlt={drawIncidentTimeline} incident={incident} active={active} delay={1.9} section={monitorSections.center.id} onSelect={onSelect} onHover={onHover} dim={!!focus && focus !== 'skills'} />}
