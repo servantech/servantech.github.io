@@ -61,6 +61,11 @@ function target(key, aspect) {
   const v = VIEWS[key];
   const l = new THREE.Vector3(...v.look);
   const p = new THREE.Vector3(...v.pos).sub(l);
+  const screen = MONITORS[key];
+  if (screen) {
+    l.set(...screen.position);
+    p.set(0, 0, 2).applyEuler(new THREE.Euler(...screen.rotation));
+  }
   const m = v.fit ? Math.min(3.4, Math.max(1, v.fit / (0.6886 * aspect * p.length()))) : 1;
   return { p: p.multiplyScalar(m).add(l), l };
 }
@@ -85,17 +90,20 @@ function Rig({ section, active }) {
     }
     const tw = gsap.timeline({ defaults: { duration: 0.6, ease: 'power3.out', overwrite: 'auto' } });
     tw.to(s.p, { x: t.p.x, y: t.p.y, z: t.p.z }, 0).to(s.l, { x: t.l.x, y: t.l.y, z: t.l.z }, 0);
+    if (section) tw.to(s, { px: 0, py: 0 }, 0);
     return () => tw.kill();
   }, [section, active, aspect]);
 
   useFrame((_, dt) => {
     const d = Math.min(dt, 0.05);
     const s = st.current;
-    s.px = damp(s.px, pointer.x * 0.25, 2, d);
-    s.py = damp(s.py, pointer.y * 0.08, 2, d);
+    if (!section) {
+      s.px = damp(s.px, pointer.x * 0.25, 2, d);
+      s.py = damp(s.py, pointer.y * 0.08, 2, d);
+    }
     camera.position.set(s.p.x + s.px, s.p.y + s.py, s.p.z);
     camera.lookAt(s.l);
-  });
+  }, -1);
   return null;
 }
 
