@@ -31,7 +31,25 @@ function drawPreview(ctx, w, h, p, caret) {
   ctx.fillText(p.title, w / 2, h / 2 + 10);
   ctx.fillStyle = '#3b9dff';
   ctx.font = '600 44px ui-monospace, Consolas, monospace';
-  ctx.fillText(p.sub + (caret ? '_' : ' '), w / 2, h / 2 + 90);
+  const words = (p.sub || '').split(/\s+/).filter(Boolean);
+  const lines = [];
+  let line = '';
+  for (const word of words) {
+    const test = line ? `${line} ${word}` : word;
+    if (ctx.measureText(test).width <= w - 80) {
+      line = test;
+    } else {
+      if (line) lines.push(line);
+      line = word;
+      if (lines.length === 2) break;
+    }
+  }
+  if (line && lines.length < 2) lines.push(line);
+  const visibleLines = lines.slice(0, 2);
+  const firstY = h / 2 + 90;
+  visibleLines.forEach((text, index) => {
+    ctx.fillText(index === visibleLines.length - 1 ? text + (caret ? '_' : ' ') : text, w / 2, firstY + index * 52);
+  });
 }
 
 /* ---------- Monitör ---------- */

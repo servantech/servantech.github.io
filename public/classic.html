@@ -96,7 +96,8 @@ blockquote cite{display:block;font:12px var(--mono);font-style:normal;margin-top
 <style>
 .term .bar{display:flex;gap:7px;align-items:center;padding:11px 16px;border-bottom:1px solid var(--line);font:12px var(--mono);color:var(--mut)}
 .bar i{width:10px;height:10px;border-radius:50%;background:var(--accent2)}.bar i:first-child{background:var(--accent)}
-.section-out{padding:20px;font:14px/1.75 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;min-height:520px}
+.section-out{padding:20px;font:14px/1.75 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;min-height:0;height:auto}
+.section-out:empty{padding:0}
 .section-out .p{color:var(--accent)}
 .section-term{margin-top:56px}.section-term:first-child{margin-top:0}
 .section-term.is-past{opacity:.72}
@@ -197,12 +198,32 @@ async function terminal(term,section){
   if(!out||term.dataset.started==='1') return;
   term.dataset.started='1';
   out.textContent='';
+  const links=[];
   const render=()=>{
     const c=section.content;
-    if(section.contentType==='cards') return (Array.isArray(c)?c:[]).map(i=>'## '+(i.title||'')+'\n'+(i.text||'')+'\n'+(i.tags||[]).map(t=>'['+t+']').join(' ')+((i.url)?'\n→ '+(i.cta||'Open'):'')).join('\n\n');
+    if(section.contentType==='cards') return (Array.isArray(c)?c:[]).map(i=>{
+      if(i.url){const label='→ '+(i.cta||'Open');links.push({label,url:i.url})}
+      return '## '+(i.title||'')+'\n'+(i.text||'')+'\n'+(i.tags||[]).map(t=>'['+t+']').join(' ')+(i.url?'\n→ '+(i.cta||'Open'):'');
+    }).join('\n\n');
     if(section.contentType==='groups') return (Array.isArray(c)?c:[]).map(i=>((i.title||i.group||'').toUpperCase())+'\n  '+(i.items||[]).join(' · ')).join('\n\n');
-    if(section.contentType==='links') return (Array.isArray(c)?c:[]).map(i=>'→ '+(i.title||'')+(i.tag?'  ['+i.tag+']':'')).join('\n');
-    if(section.contentType==='contact') return (c?.text||'')+'\n\n'+(c?.links||[]).map(i=>'→ '+(i.title||'Link')).join('\n');
+    if(section.contentType==='links') return (Array.isArray(c)?c:[]).map(i=>{
+      const label='→ '+(i.title||'')+(i.tag?'  ['+i.tag+']':'');
+      if(i.url) links.push({label,url:i.url});
+      return label;
+    }).join('\n');
+    if(section.contentType==='contact') return (c?.text||'')+'\n\n'+(c?.links||[]).map(i=>{
+      const label='→ '+(i.title||'Link');
+      if(i.url) links.push({label,url:i.url});
+      return label;
+    }).join('\n');
+    const collect=(value)=>{
+      if(Array.isArray(value)) value.forEach(collect);
+      else if(value&&typeof value==='object'){
+        if(value.url){links.push({label:value.title||value.cta||value.url,url:value.url})}
+        Object.values(value).forEach(collect);
+      }
+    };
+    collect(c);
     if(Array.isArray(c)) return c.map(i=>typeof i==='string'?i:(i.text||i.title||'')).join('\n\n');
     return typeof c==='string'?c:JSON.stringify(c,null,2);
   };
@@ -211,7 +232,35 @@ async function terminal(term,section){
   for(const [c,res] of cmds){
     span('p','servan@soc:~$ '); const s=span('',''), cur=span('cur','');
     for(const ch of c){s.textContent+=ch;await wait(60)}
-    await wait(300); cur.remove(); span('','\n'+res+'\n\n'); await wait(450);
+    await wait(300); cur.remove();
+    const lines=res.split('\n');
+    const emitted=new Set();
+    for(const line of lines){
+      const row=document.createElement('div');
+      row.style.minHeight='1.75em';
+      const link=links.find(item=>item.label===line.trim());
+      if(link){
+        emitted.add(link.label);
+        const a=document.createElement('a');
+        a.href=link.url;a.target='_blank';a.rel='noopener noreferrer';
+        a.style.color='var(--accent)';
+        a.style.textDecoration='underline';
+        a.textContent=line;
+        row.append(a);
+      }else row.textContent=line||'\u00a0';
+      out.append(row);
+      await wait(calm?0:35);
+    }
+    links.forEach(link=>{
+      if(emitted.has(link.label)) return;
+      const row=document.createElement('div');
+      const a=document.createElement('a');
+      a.href=link.url;a.target='_blank';a.rel='noopener noreferrer';
+      a.style.color='var(--accent)';a.style.textDecoration='underline';
+      a.textContent=link.label.startsWith('→ ') ? link.label : '→ '+link.label;
+      row.append(a);out.append(row);
+    });
+    span('','\n'); await wait(450);
   }
   span('p','servan@soc:~$ '); span('cur','');
 }
