@@ -22,18 +22,30 @@ export default function Panel({ section, docked = true, late = false, onClose })
 
   return (
     <div ref={ref} onClick={docked ? undefined : onClose} className={`invisible absolute inset-0 z-20 ${docked ? 'pointer-events-none' : 'flex items-center justify-center bg-soc-bg/75 p-6 backdrop-blur-md'}`}>
-      <aside
-        id={docked ? 'screen-term' : undefined}
-        data-card
-        role="dialog"
-        aria-label="Terminal"
-        onClick={(e) => e.stopPropagation()}
-        className={`overflow-hidden border border-soc-accent/25 bg-[#0a111f] shadow-[0_0_40px_rgba(59,157,255,0.15)] ${
-          docked ? 'pointer-events-auto absolute rounded-[4px]' : 'h-[min(640px,78vh)] w-full max-w-4xl rounded-2xl text-[13px]'
-        }`}
-      >
-        <Terminal key={section} section={section} startDelay={late ? 900 : 0} onClose={onClose} />
-      </aside>
+      {docked ? (
+        // Dış sarmalayıcı: ScreenTracker konum + perspektif dönüşümünü buraya yazar. Giriş animasyonu (scale) iç kartta kalır.
+        <div id="screen-term" className="pointer-events-auto absolute left-0 top-0" style={{ transformOrigin: '0 0' }}>
+          <aside
+            data-card
+            role="dialog"
+            aria-label="Terminal"
+            onClick={(e) => e.stopPropagation()}
+            className="h-full w-full overflow-hidden rounded-[4px] border border-soc-accent/25 bg-[#0a111f] shadow-[0_0_40px_rgba(59,157,255,0.15)]"
+          >
+            <Terminal key={section} section={section} startDelay={late ? 900 : 0} onClose={onClose} />
+          </aside>
+        </div>
+      ) : (
+        <aside
+          data-card
+          role="dialog"
+          aria-label="Terminal"
+          onClick={(e) => e.stopPropagation()}
+          className="h-[min(640px,78vh)] w-full max-w-4xl overflow-hidden rounded-2xl border border-soc-accent/25 bg-[#0a111f] text-[13px] shadow-[0_0_40px_rgba(59,157,255,0.15)]"
+        >
+          <Terminal key={section} section={section} startDelay={late ? 900 : 0} onClose={onClose} />
+        </aside>
+      )}
     </div>
   );
 }

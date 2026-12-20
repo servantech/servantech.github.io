@@ -31,19 +31,27 @@ function ScreenTracker({ monitor }) {
     if (!el || !m) return;
     mat.compose(new THREE.Vector3(...m.position), new THREE.Quaternion().setFromEuler(new THREE.Euler(...m.rotation)), new THREE.Vector3(1, 1, 1));
     camera.updateMatrixWorld();
-    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    [[-1, 1], [1, 1], [1, -1], [-1, -1]].forEach(([sx, sy]) => {
+    // Ekranın 4 köşesini (sol-üst, sağ-üst, sağ-alt, sol-alt) piksele çevir.
+    const q = [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([sx, sy]) => {
       tmp.set((sx * SW) / 2, (sy * SH) / 2, 0.0265).applyMatrix4(mat).project(camera);
-      const px = (tmp.x * 0.5 + 0.5) * size.width;
-      const py = (-tmp.y * 0.5 + 0.5) * size.height;
-      x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
+      return [(tmp.x * 0.5 + 0.5) * size.width, (-tmp.y * 0.5 + 0.5) * size.height];
     });
-    const w = x1 - x0;
-    el.style.left = `${x0}px`;
-    el.style.top = `${y0}px`;
+    const xs = q.map((p) => p[0]);
+    const w = Math.max(...xs) - Math.min(...xs);
+    const h = (w * SH) / SW;
+    // Kareyi (0,0)-(1,1) köşe dörtgenine oturtan homografi (Heckbert), sonra eleman boyutuna göre ölçekle.
+    const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = q;
+    const dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3;
+    const dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3;
+    const den = dx1 * dy2 - dy1 * dx2 || 1e-6;
+    const g = (dx3 * dy2 - dy3 * dx2) / den;
+    const hh = (dx1 * dy3 - dy1 * dx3) / den;
+    const a = x1 - x0 + g * x1, b = x3 - x0 + hh * x3;
+    const d = y1 - y0 + g * y1, e = y3 - y0 + hh * y3;
     el.style.width = `${w}px`;
-    el.style.height = `${y1 - y0}px`;
+    el.style.height = `${h}px`;
     el.style.fontSize = `${Math.max(10, Math.min(18, w / 58))}px`;
+    el.style.transform = `matrix3d(${a / w},${d / w},0,${g / w},${b / h},${e / h},0,${hh / h},0,0,1,0,${x0},${y0},0,1)`;
   });
   return null;
 }
