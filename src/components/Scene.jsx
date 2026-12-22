@@ -70,8 +70,25 @@ function target(key, aspect) {
   return { p: p.multiplyScalar(m).add(l), l };
 }
 
+// İmleç konumu pencere genelinde izlenir: terminal/HUD üstündeyken de 3D hover (parallax) çalışsın.
+function usePointer() {
+  const p = useRef({ x: 0, y: 0 });
+  useEffect(() => {
+    const move = (e) => {
+      p.current.x = (e.clientX / window.innerWidth) * 2 - 1;
+      p.current.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    };
+    window.addEventListener('pointermove', move, { passive: true });
+    return () => window.removeEventListener('pointermove', move);
+  }, []);
+  return p;
+}
+
 function Rig({ section, active }) {
-  const { camera, size, pointer } = useThree();
+  const { camera, size } = useThree();
+  const pointer = usePointer().current;
+  // Odaktayken (monitöre yakın) aynı sapma daha az hissedildiği için hareket biraz daha belirgin.
+  const gain = section ? 1.5 : 1;
   const aspect = size.width / size.height;
   const st = useRef({
     p: new THREE.Vector3(...VIEWS.home.pos),
@@ -90,17 +107,14 @@ function Rig({ section, active }) {
     }
     const tw = gsap.timeline({ defaults: { duration: 0.6, ease: 'power3.out', overwrite: 'auto' } });
     tw.to(s.p, { x: t.p.x, y: t.p.y, z: t.p.z }, 0).to(s.l, { x: t.l.x, y: t.l.y, z: t.l.z }, 0);
-    if (section) tw.to(s, { px: 0, py: 0 }, 0);
     return () => tw.kill();
   }, [section, active, aspect]);
 
   useFrame((_, dt) => {
     const d = Math.min(dt, 0.05);
     const s = st.current;
-    if (!section) {
-      s.px = damp(s.px, pointer.x * 0.25, 2, d);
-      s.py = damp(s.py, pointer.y * 0.08, 2, d);
-    }
+    s.px = damp(s.px, pointer.x * 0.25 * gain, 2, d);
+    s.py = damp(s.py, pointer.y * 0.08 * gain, 2, d);
     camera.position.set(s.p.x + s.px, s.p.y + s.py, s.p.z);
     camera.lookAt(s.l);
   }, -1);
