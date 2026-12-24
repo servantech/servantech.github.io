@@ -29,6 +29,7 @@ export default function IncidentMode({ ready, active, focus = false, onToggle })
     <>
       <button
         type="button"
+        id="tour-incident"
         onClick={onToggle}
         aria-pressed={active}
         className={`absolute bottom-6 right-6 z-10 rounded-full border px-4 py-2 text-xs font-medium tracking-[0.16em] backdrop-blur transition ${

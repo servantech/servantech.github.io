@@ -4,6 +4,7 @@ import Hud from './components/Hud.jsx';
 import IncidentMode from './components/IncidentMode.jsx';
 import HoverTag from './components/HoverTag.jsx';
 import Panel from './components/Panel.jsx';
+import Tour from './components/Tour.jsx';
 import { getEnabledSections, usePortfolioContent } from './contentStore.js';
 
 // Three.js ayrı parçada yüklenir: boot ekranı anında açılır, sahne arkada hazırlanır.
@@ -29,6 +30,7 @@ export default function App() {
   const [view, setView] = useState(ROOM);
   const [incident, setIncident] = useState(false);
   const [hover, setHover] = useState(null);
+  const [tourRun, setTourRun] = useState(0);
   const { section, mode } = view;
   const webgl = useMemo(hasWebGL, []);
 
@@ -67,7 +69,7 @@ export default function App() {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,#10233f_0%,#070b14_65%)]" />
       )}
 
-      <Hud section={section} ready={revealed} onSelect={menu} quiet={incident} />
+      <Hud section={section} ready={revealed} onSelect={menu} onTour={webgl ? () => setTourRun((n) => n + 1) : undefined} quiet={incident} />
       <HoverTag hover={revealed ? hover : null} section={section} mode={mode} />
       <IncidentMode ready={revealed} active={incident} focus={mode !== 'room'} onToggle={() => setIncident((v) => !v)} />
       <Panel section={revealed && mode === 'full' ? section : null} docked={webgl} late={view.direct || section === 'contact'} onClose={back} />
@@ -76,6 +78,8 @@ export default function App() {
           Click again to open the terminal · Esc or click outside to go back
         </p>
       )}
+
+      <Tour ready={webgl && bootGone} run={tourRun} onRoom={() => setView(ROOM)} onOpen={menu} />
 
       {!bootGone && <BootSequence onReveal={() => setRevealed(true)} onDone={() => setBootGone(true)} />}
     </div>

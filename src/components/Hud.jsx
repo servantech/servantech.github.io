@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { getEnabledSections, usePortfolioContent } from '../contentStore.js';
 
-export default function Hud({ section, ready, onSelect, quiet = false }) {
+export default function Hud({ section, ready, onSelect, onTour, quiet = false }) {
   const hero = useRef(null);
   const header = useRef(null);
   const content = usePortfolioContent();
@@ -28,7 +28,7 @@ export default function Hud({ section, ready, onSelect, quiet = false }) {
           <div className="text-sm font-semibold tracking-wide">{PROFILE.name}</div>
           <div className="text-xs text-soc-muted">{PROFILE.role} · Cyber Defense Lab</div>
         </button>
-        <nav aria-label="Sections" className="soc-scroll pointer-events-auto -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
+        <nav id="tour-nav" aria-label="Sections" className="soc-scroll pointer-events-auto -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
           {nav.map((n) => (
             <button
               key={n.id}
@@ -71,6 +71,14 @@ export default function Hud({ section, ready, onSelect, quiet = false }) {
         </ul>
         <p data-hero className="invisible mt-5 text-xs text-soc-muted">
           Click a monitor or the server rack, or use the menu. ·{' '}
+          {onTour && (
+            <>
+              <button type="button" onClick={onTour} className="pointer-events-auto underline-offset-2 hover:text-soc-text hover:underline">
+                Take the tour
+              </button>
+              {' · '}
+            </>
+          )}
           <a href="./classic.html" className="pointer-events-auto underline-offset-2 hover:text-soc-text hover:underline">
             Classic view
           </a>
